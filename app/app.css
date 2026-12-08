@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+:root {
+  /* Step 1 — Morrow-style Design Tokens */
+  --bg-canvas: #FBEDE6;
+  --bg-surface: #FDF6F2;
+  --bg-card: #FFFFFF;
+  --ink: #1A1416;
+  --ink-muted: #6B6468;
+  --plum: #4A0F3A;
+  --plum-hover: #5C1349;
+  --plum-light: #F7EBF3;
+  --sage: #C9D8BE;
+  --sage-light: #EEF4EA;
+  --butter: #FBE9A8;
+  --butter-light: #FEF9E7;
+  --peach: #F7B9A5;
+  --peach-light: #FDEEE9;
+  --lavender: #D9D4F5;
+  --lavender-light: #F3F1FC;
+  --periwinkle: #AFC0F5;
+  --periwinkle-light: #EBF0FD;
+  --leaf: #8FA67F;
+  --border-subtle: #F0E2DA;
+}
+
+@theme {
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Newsreader", Georgia, serif;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-card: var(--bg-card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-plum: var(--plum);
+  --color-plum-hover: var(--plum-hover);
+  --color-plum-light: var(--plum-light);
+  --color-sage: var(--sage);
+  --color-sage-light: var(--sage-light);
+  --color-butter: var(--butter);
+  --color-butter-light: var(--butter-light);
+  --color-peach: var(--peach);
+  --color-peach-light: var(--peach-light);
+  --color-lavender: var(--lavender);
+  --color-lavender-light: var(--lavender-light);
+  --color-periwinkle: var(--periwinkle);
+  --color-periwinkle-light: var(--periwinkle-light);
+  --color-leaf: var(--leaf);
+  --color-border-subtle: var(--border-subtle);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+/* Fluid Typography Utilities */
+.h1-editorial {
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.h2-editorial {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* Morrow Soft Diffuse Shadows */
+.shadow-editorial-sm {
+  box-shadow: 0 4px 16px rgba(74, 15, 58, 0.04), 0 1px 3px rgba(74, 15, 58, 0.02);
+}
+
+.shadow-editorial {
+  box-shadow: 0 12px 32px rgba(74, 15, 58, 0.07), 0 2px 6px rgba(74, 15, 58, 0.02);
+}
+
+.shadow-editorial-lg {
+  box-shadow: 0 20px 48px rgba(74, 15, 58, 0.09), 0 4px 12px rgba(74, 15, 58, 0.03);
+}
+
+.shadow-editorial-hover {
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+
+.shadow-editorial-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(74, 15, 58, 0.11), 0 6px 14px rgba(74, 15, 58, 0.04);
+}
+
+/* Translucent Editorial Header */
+.editorial-glass-nav {
+  background: rgba(253, 246, 242, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 30px rgba(74, 15, 58, 0.05);
+}
+
+/* Morrow Active Pill */
+.plum-pill-active {
+  background-color: var(--plum);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(74, 15, 58, 0.25);
+}
+
+/* Smooth custom scrollbars in warm palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: #E4D5CE;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #CCA89C;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
