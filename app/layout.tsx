@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Newsreader } from "next/font/google";
+import Script from "next/script";
 import { GlassTransitionProvider } from "./components/GlassTransitionProvider";
 import { FlashlightProvider } from "./components/FlashlightProvider";
 import { PondRippleOverlay } from "./components/PondRippleOverlay";
@@ -128,6 +129,17 @@ export default function RootLayout({
       className={`scroll-smooth ${dmSans.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-[#FBEDE6] text-[#1A1416] antialiased selection:bg-[#4A0F3A] selection:text-white">
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5NFXTSM5"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-gtag" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
         <GlassTransitionProvider>
           <FlashlightProvider>
             {children}
