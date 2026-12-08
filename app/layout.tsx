@@ -5,6 +5,7 @@ import { GlassTransitionProvider } from "./components/GlassTransitionProvider";
 import { FlashlightProvider } from "./components/FlashlightProvider";
 import { PondRippleOverlay } from "./components/PondRippleOverlay";
 import { CustomCursor } from "./components/CustomCursor";
+import { PremiumToastProvider } from "./components/PremiumToastProvider";
 import "./globals.css";
 
 const urbanist = Urbanist({
@@ -164,9 +165,11 @@ export default function RootLayout({
         </Script>
         <GlassTransitionProvider>
           <FlashlightProvider>
-            {children}
-            <PondRippleOverlay />
-            <CustomCursor />
+            <PremiumToastProvider>
+              {children}
+              <PondRippleOverlay />
+              <CustomCursor />
+            </PremiumToastProvider>
           </FlashlightProvider>
         </GlassTransitionProvider>
       </body>

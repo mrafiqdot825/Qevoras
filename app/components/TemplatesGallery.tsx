@@ -22,8 +22,10 @@ import {
 } from "../utils/qr-generator";
 import { Button } from "./ui/Button";
 import { GlassTransitionLink } from "./GlassTransitionLink";
+import { usePremiumToast } from "./PremiumToastProvider";
 
 export function TemplatesGallery() {
+  const { showPremiumToast } = usePremiumToast();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [poppedId, setPoppedId] = useState<string | null>(null);
@@ -149,16 +151,27 @@ export function TemplatesGallery() {
               logo: template.logo,
             });
             const isFav = Boolean(favorites[template.id]);
+            const isDrivePro = template.logo === "drive";
 
             return (
               <div
                 key={template.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setActiveTemplate(template)}
+                onClick={() => {
+                  if (isDrivePro) {
+                    showPremiumToast("Google Drive Media Vault Template");
+                    return;
+                  }
+                  setActiveTemplate(template);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
+                    if (isDrivePro) {
+                      showPremiumToast("Google Drive Media Vault Template");
+                      return;
+                    }
                     setActiveTemplate(template);
                   }
                 }}
@@ -179,10 +192,16 @@ export function TemplatesGallery() {
 
                 {/* Top Row: Frosted Format/Free Pill + 30px White Heart Button */}
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-[6px] bg-white/82 backdrop-blur-[6px] text-[11.5px] font-semibold text-[#1d1a1c] shadow-2xs">
-                    Free
-                    <span className="opacity-60 font-normal">/{template.type}</span>
-                  </span>
+                  {isDrivePro ? (
+                    <span className="px-2.5 py-1 rounded-[6px] bg-[#f39419] text-[11px] font-bold uppercase tracking-wider text-white shadow-2xs">
+                      PRO
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-[6px] bg-white/82 backdrop-blur-[6px] text-[11.5px] font-semibold text-[#1d1a1c] shadow-2xs">
+                      Free
+                      <span className="opacity-60 font-normal">/{template.type}</span>
+                    </span>
+                  )}
 
                   <button
                     type="button"

@@ -36,10 +36,12 @@ import {
 } from "../utils/qr-generator";
 import type { ModuleShape, EyeStyle, LogoPreset } from "../utils/qr-generator";
 import { Button } from "./ui/Button";
+import { usePremiumToast } from "./PremiumToastProvider";
 
 type FormatTab = "url" | "drive" | "wifi" | "vcard" | "email" | "phone" | "text";
 
 export function InteractiveStudio() {
+  const { showPremiumToast } = usePremiumToast();
   const [activeFormat, setActiveFormat] = useState<FormatTab>("url");
   const [selectedTheme, setSelectedTheme] = useState<ThemePreset>(
     THEME_PRESETS[0],
@@ -225,17 +227,32 @@ export function InteractiveStudio() {
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
                 {formats.map((fmt) => {
                   const Icon = fmt.icon;
+                  const isDrivePro = fmt.id === "drive";
                   const isActive = activeFormat === fmt.id;
                   return (
                     <button
                       key={fmt.id}
-                      onClick={() => setActiveFormat(fmt.id as FormatTab)}
-                      className={`flex flex-col items-center justify-center py-3 px-2 rounded-none transition-all duration-200 select-none cursor-pointer ${
+                      type="button"
+                      onClick={() => {
+                        if (isDrivePro) {
+                          showPremiumToast("Google Drive QR");
+                          return;
+                        }
+                        setActiveFormat(fmt.id as FormatTab);
+                      }}
+                      className={`relative flex flex-col items-center justify-center py-3 px-2 rounded-none transition-all duration-200 select-none cursor-pointer ${
                         isActive
                           ? "bg-[var(--plum)] text-white shadow-xs font-semibold scale-102"
-                          : "bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
+                          : isDrivePro
+                            ? "bg-[var(--bg-canvas)]/70 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white border border-dashed border-[#f39419]/50"
+                            : "bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
                       }`}
                     >
+                      {isDrivePro && (
+                        <span className="absolute top-1 right-1 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider bg-[#f39419] text-white leading-none">
+                          PRO
+                        </span>
+                      )}
                       <Icon className="w-5 h-5 mb-1" />
                       <span className="text-xs truncate w-full text-center">
                         {fmt.label}
@@ -839,19 +856,36 @@ export function InteractiveStudio() {
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                   {(
                     ["none", "qevoras", "drive", "star", "heart", "shield"] as LogoPreset[]
-                  ).map((l) => (
-                    <button
-                      key={l}
-                      onClick={() => setLogo(l)}
-                      className={`py-2 px-1 text-[11px] rounded-none capitalize transition-all select-none cursor-pointer ${
-                        logo === l
-                          ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                          : "bg-white/70 border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
-                      }`}
-                    >
-                      {l}
-                    </button>
-                  ))}
+                  ).map((l) => {
+                    const isDrivePro = l === "drive";
+                    return (
+                      <button
+                        key={l}
+                        type="button"
+                        onClick={() => {
+                          if (isDrivePro) {
+                            showPremiumToast("Google Drive Logo Badge");
+                            return;
+                          }
+                          setLogo(l);
+                        }}
+                        className={`relative py-2 px-1 text-[11px] rounded-none capitalize transition-all select-none cursor-pointer ${
+                          logo === l
+                            ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
+                            : isDrivePro
+                              ? "bg-white/60 border border-dashed border-[#f39419]/50 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
+                              : "bg-white/70 border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
+                        }`}
+                      >
+                        {l}
+                        {isDrivePro && (
+                          <span className="ml-1 text-[8px] font-bold uppercase text-[#f39419]">
+                            PRO
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

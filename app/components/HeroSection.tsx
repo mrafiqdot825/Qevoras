@@ -21,6 +21,7 @@ import {
   getEventImpactOrigin,
   useGlassTransition,
 } from "./GlassTransitionProvider";
+import { usePremiumToast } from "./PremiumToastProvider";
 
 const CLOUD_IMAGE =
   "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85";
@@ -103,15 +104,16 @@ function easeInOutCubic(t: number): number {
 
 export function HeroSection() {
   const { triggerTransition } = useGlassTransition();
+  const { showPremiumToast } = usePremiumToast();
 
   // Slide & misty wipe state
   const [currentSlide, setCurrentSlide] = useState(0);
   const [prevSlide, setPrevSlide] = useState<number | null>(null);
-  const [wipeProgress, setWipeProgress] = useState(1); // 0..1
+  const [wipeProgress, setWipeProgress] = useState(1);
   const [introReady, setIntroReady] = useState(false);
   const [captionVisible, setCaptionVisible] = useState(false);
 
-  // Viewport width for responsive rail geometry
+  // Viewport dimensions for responsive rail geometry
   const [vw, setVw] = useState(1440);
   const [vh, setVh] = useState(900);
 
@@ -123,7 +125,7 @@ export function HeroSection() {
   const wipeRafRef = useRef<number | null>(null);
   const captionTimerRef = useRef<number | null>(null);
 
-  // Command bar state (working Qevoras quick-generator)
+  // Command bar state
   const [quickUrl, setQuickUrl] = useState("https://www.qevoras.com/");
   const [selectedFormat, setSelectedFormat] = useState("Website URL");
   const [selectedThemeIdx, setSelectedThemeIdx] = useState(0);
@@ -135,7 +137,6 @@ export function HeroSection() {
 
   const currentTheme = THEME_PRESETS[selectedThemeIdx];
 
-  // Live QR preview for quick command bar & rail thumbnails
   const quickQrSvg = useMemo(() => {
     return generateQRSVGString({
       text: quickUrl.trim() || "https://www.qevoras.com/",
@@ -161,7 +162,6 @@ export function HeroSection() {
     });
   }, []);
 
-  // Intro choreography
   useEffect(() => {
     const updateSize = () => {
       setVw(window.innerWidth);
@@ -180,7 +180,6 @@ export function HeroSection() {
     };
   }, []);
 
-  // Switch slide with 1.25s misty right-to-left wipe
   const goToSlide = (nextIdx: number) => {
     if (nextIdx === currentSlide) return;
 
@@ -233,7 +232,6 @@ export function HeroSection() {
     const interval = window.setInterval(() => {
       setCurrentSlide((curr) => {
         const next = (curr + 1) % SLIDES.length;
-        // Trigger wipe via state update outside setState by deferring
         window.setTimeout(() => goToSlide(next), 0);
         return curr;
       });
@@ -242,7 +240,7 @@ export function HeroSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSlide]);
 
-  // Scroll choreography (direct DOM transforms for 60fps)
+  // Scroll choreography
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
@@ -271,7 +269,7 @@ export function HeroSection() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close command bar popovers on outside click
+  // Close popovers on outside click
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (barRef.current && !barRef.current.contains(e.target as Node)) {
@@ -282,18 +280,27 @@ export function HeroSection() {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  // Compute concentric right-rail geometry
+  // Responsive concentric right-rail geometry (clamped to both vw and vh so it never hits the command bar)
+  const effectiveHeroH = Math.max(680, vh);
+  const maxRailHeight = Math.max(210, effectiveHeroH * 0.44);
+  const rawActive = Math.max(88, Math.min(176, vw * 0.11));
+  const rawInactive = Math.max(44, Math.min(86, vw * 0.052));
+  const thumbGap = Math.max(8, Math.min(16, vw * 0.009));
+  const totalRawRail = rawActive + rawInactive * 2 + thumbGap * 2;
+  const railScale = totalRawRail > maxRailHeight ? maxRailHeight / totalRawRail : 1;
+
+  const activeSize = Math.round(rawActive * railScale);
+  const inactiveSize = Math.round(rawInactive * railScale);
+  const scaledGap = Math.round(thumbGap * railScale);
+
   const activeRailIndex = SLIDES[currentSlide].railIndex;
-  const activeSize = Math.max(96, Math.min(190, vw * 0.113));
-  const inactiveSize = Math.max(46, Math.min(92, vw * 0.054));
-  const thumbGap = Math.max(8, vw * 0.009);
-  const railCenterX = vw * 0.855;
-  const railStartTop = 74 + Math.max(680, vh) * 0.085;
+  const railCenterX = vw >= 1024 ? vw * 0.855 : vw * 0.86;
+  const railStartTop = Math.round(74 + Math.min(72, effectiveHeroH * 0.08));
 
   const railPositions = RAIL_SLIDE_MAP.map((_, idx) => {
     let top = railStartTop;
     for (let j = 0; j < idx; j++) {
-      top += (j === activeRailIndex ? activeSize : inactiveSize) + thumbGap;
+      top += (j === activeRailIndex ? activeSize : inactiveSize) + scaledGap;
     }
     const size = idx === activeRailIndex ? activeSize : inactiveSize;
     return {
@@ -305,10 +312,10 @@ export function HeroSection() {
   });
 
   const activePos = railPositions[activeRailIndex];
-  const innerRingR = activeSize / 2 + vw * 0.05;
-  const outerRingR = activeSize / 2 + vw * 0.108;
-  const connectorWidth = Math.max(40, vw * 0.047);
-  const connectorRightGap = vw * 0.008;
+  const innerRingR = activeSize / 2 + Math.min(76, vw * 0.048);
+  const outerRingR = activeSize / 2 + Math.min(156, vw * 0.102);
+  const connectorWidth = Math.max(36, Math.min(72, vw * 0.045));
+  const connectorRightGap = Math.max(8, vw * 0.008);
   const connectorLeft = activePos.left - connectorRightGap - connectorWidth;
 
   // Mask gradient for misty right-to-left wipe
@@ -351,7 +358,7 @@ export function HeroSection() {
   return (
     <section
       aria-label="Qevoras Hero Showcase"
-      className="relative w-full h-screen min-h-[680px] overflow-hidden select-none bg-[#54404a]"
+      className="relative w-full min-h-[100svh] sm:h-screen sm:min-h-[680px] overflow-hidden select-none bg-[#54404a] flex flex-col justify-between"
     >
       {/* 1. Stacked Full-Bleed Slides */}
       <div
@@ -374,6 +381,10 @@ export function HeroSection() {
             : isPrev
               ? -2 * wipeProgress
               : 0;
+
+          const titleFontSize = slide.isTwoLine
+            ? "clamp(46px, 9.2vw, 152px)"
+            : "clamp(38px, 7.8vw, 134px)";
 
           return (
             <div
@@ -400,31 +411,24 @@ export function HeroSection() {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(84,64,74,0.44) 0%, rgba(84,64,74,0.12) 28%, transparent 50%)",
+                    "linear-gradient(180deg, rgba(84,64,74,0.46) 0%, rgba(84,64,74,0.14) 30%, transparent 54%)",
                 }}
               />
 
               {/* Giant Gradient-Faded Urbanist 700 Title (wipes together with photo) */}
               <div
-                className="absolute pointer-events-none z-[4] max-w-[82vw] sm:max-w-none"
-                style={{
-                  left: slide.isTwoLine ? "7vw" : "2.6vw",
-                  top: slide.isTwoLine
-                    ? "calc(74px + 5vh)"
-                    : "calc(74px + 3.2vh)",
-                }}
+                className={`absolute pointer-events-none z-[4] px-5 sm:px-0 ${
+                  slide.isTwoLine
+                    ? "left-0 sm:left-[6vw] top-[92px] sm:top-[calc(74px+4.5vh)] max-w-[92vw] sm:max-w-[70vw]"
+                    : "left-0 sm:left-[2.6vw] top-[92px] sm:top-[calc(74px+3vh)] max-w-[94vw] sm:max-w-[74vw] lg:max-w-none"
+                }`}
               >
                 {slide.id === 0 ? (
                   <h1
-                    className="font-sans font-bold uppercase tracking-[-0.02em] sm:whitespace-nowrap"
+                    className="font-sans font-bold uppercase tracking-[-0.02em] lg:whitespace-nowrap"
                     style={{
-                      fontSize:
-                        vw <= 640
-                          ? "13.2vw"
-                          : slide.isTwoLine
-                            ? "9.6vw"
-                            : "8.25vw",
-                      lineHeight: slide.isTwoLine ? 0.95 : 0.9,
+                      fontSize: titleFontSize,
+                      lineHeight: slide.isTwoLine ? 0.95 : 0.92,
                     }}
                   >
                     {slide.titleLines.map((line, lineIdx) => (
@@ -453,15 +457,10 @@ export function HeroSection() {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="font-sans font-bold uppercase tracking-[-0.02em] sm:whitespace-nowrap"
+                    className="font-sans font-bold uppercase tracking-[-0.02em] lg:whitespace-nowrap"
                     style={{
-                      fontSize:
-                        vw <= 640
-                          ? "13.2vw"
-                          : slide.isTwoLine
-                            ? "9.6vw"
-                            : "8.25vw",
-                      lineHeight: slide.isTwoLine ? 0.95 : 0.9,
+                      fontSize: titleFontSize,
+                      lineHeight: slide.isTwoLine ? 0.95 : 0.92,
                     }}
                   >
                     {slide.titleLines.map((line, lineIdx) => (
@@ -556,12 +555,11 @@ export function HeroSection() {
         }}
       />
 
-      {/* 4. Right Rail: Round Thumbnails on Thin Concentric Rings + Caption */}
+      {/* 4A. Desktop & Tablet Right Rail (>= 640px): Concentric Rings + Vertical Thumbnails + LG Caption */}
       <div
         ref={railRef}
-        className="absolute inset-0 z-[10] pointer-events-none will-change-transform"
+        className="hidden sm:block absolute inset-0 z-[10] pointer-events-none will-change-transform"
       >
-        {/* Two Thin Concentric Circles Centered on Active Thumbnail */}
         {[innerRingR, outerRingR].map((radius, rIdx) => (
           <div
             key={rIdx}
@@ -579,10 +577,10 @@ export function HeroSection() {
           />
         ))}
 
-        {/* Horizontal White Connector Bar (hidden <= 640px) */}
+        {/* Horizontal White Connector Bar (lg+ to prevent tablet title overlap) */}
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute h-[3px] rounded-full bg-white/95"
+          className="hidden lg:block absolute h-[3px] rounded-full bg-white/95"
           style={{
             width: `${connectorWidth}px`,
             left: `${connectorLeft}px`,
@@ -594,9 +592,9 @@ export function HeroSection() {
           }}
         />
 
-        {/* Caption Block Left of Connector (hidden <= 640px) */}
+        {/* Caption Block Left of Connector (lg+) */}
         <div
-          className="hidden sm:flex items-center gap-4 absolute"
+          className="hidden lg:flex items-center gap-4 absolute"
           style={{
             right: `${Math.max(16, vw - connectorLeft + 18)}px`,
             top: `${activePos.centerY}px`,
@@ -604,7 +602,6 @@ export function HeroSection() {
             transition: "top 900ms cubic-bezier(.65,0,.35,1)",
           }}
         >
-          {/* Text Clip-Path Reveal */}
           <div
             className="text-right max-w-[255px]"
             style={{
@@ -617,7 +614,7 @@ export function HeroSection() {
             <div
               className="font-sans font-light text-white leading-tight"
               style={{
-                fontSize: "clamp(26px, 2.75vw, 40px)",
+                fontSize: "clamp(24px, 2.5vw, 38px)",
                 textShadow: "0 4px 20px rgba(45,25,35,0.35)",
               }}
             >
@@ -634,12 +631,11 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* 3px Vertical White Bar */}
           <div
             aria-hidden="true"
             className="w-[3px] rounded-full bg-white/95 shrink-0"
             style={{
-              height: `${Math.max(84, vw * 0.065)}px`,
+              height: `${Math.max(76, Math.min(104, vw * 0.062))}px`,
               transformOrigin: "top center",
               transform: captionVisible ? "scaleY(1)" : "scaleY(0)",
               transition: "transform 600ms cubic-bezier(.16,1,.3,1)",
@@ -660,7 +656,7 @@ export function HeroSection() {
               onClick={() => goToSlide(slideIdx)}
               aria-label={`View slide: ${SLIDES[slideIdx].captionTitle}`}
               aria-pressed={isLit}
-              className="pointer-events-auto absolute rounded-full border-[3px] border-white/92 bg-white overflow-hidden p-2.5 flex items-center justify-center group cursor-pointer hover:scale-[1.07]"
+              className="pointer-events-auto absolute rounded-full border-[3px] border-white/92 bg-white overflow-hidden p-2 flex items-center justify-center group cursor-pointer hover:scale-[1.07]"
               style={{
                 top: `${pos.top}px`,
                 left: `${pos.left}px`,
@@ -668,14 +664,14 @@ export function HeroSection() {
                 height: `${pos.size}px`,
                 background: `linear-gradient(135deg, ${theme.gradient[0]}, ${theme.gradient[1]})`,
                 boxShadow: isLit
-                  ? "0 0 0 9px rgba(255,255,255,0.55), 0 14px 34px rgba(60,30,30,0.32)"
+                  ? "0 0 0 8px rgba(255,255,255,0.52), 0 14px 34px rgba(60,30,30,0.32)"
                   : "0 10px 26px rgba(60,30,30,0.28)",
                 transform: introReady ? "scale(1)" : "scale(0)",
                 transition: `top 900ms cubic-bezier(.65,0,.35,1), left 900ms cubic-bezier(.65,0,.35,1), width 900ms cubic-bezier(.65,0,.35,1), height 900ms cubic-bezier(.65,0,.35,1), box-shadow 500ms ease, transform 700ms cubic-bezier(.16,1,.3,1) ${350 + railIdx * 140}ms`,
               }}
             >
               <div
-                className="w-[74%] h-[74%] bg-white rounded-full p-1.5 shadow-xs flex items-center justify-center overflow-hidden"
+                className="w-[74%] h-[74%] bg-white rounded-full p-1 shadow-xs flex items-center justify-center overflow-hidden"
                 dangerouslySetInnerHTML={{ __html: railThumbSvgs[railIdx] }}
               />
             </button>
@@ -683,27 +679,84 @@ export function HeroSection() {
         })}
       </div>
 
-      {/* 5. Floating White Quick-Studio Command Bar (bottom: 20vh + 2px) */}
+      {/* 4B. Mobile Safe-Flow Content Spacer & Horizontal Thumbnail Switcher (< 640px) */}
+      <div className="sm:hidden relative z-[12] mt-auto pt-[205px] px-5 pb-4 flex flex-col items-start gap-4">
+        <div className="flex items-center gap-3 max-w-[300px]">
+          <div className="w-[3px] h-11 rounded-full bg-white/90 shrink-0" />
+          <div>
+            <div
+              className="font-sans font-light text-white text-xl leading-tight"
+              style={{ textShadow: "0 3px 14px rgba(45,25,35,0.35)" }}
+            >
+              {activeSlide.captionTitle}
+            </div>
+            <p
+              className="text-xs text-white/88 leading-snug mt-0.5"
+              style={{ textShadow: "0 2px 10px rgba(45,25,35,0.3)" }}
+            >
+              {activeSlide.captionDesc}
+            </p>
+          </div>
+        </div>
+
+        {/* Centered Mobile Slide Thumbnails with Luminous Halo */}
+        <div className="w-full flex items-center justify-center gap-4 py-1">
+          {RAIL_SLIDE_MAP.map((slideIdx, railIdx) => {
+            const isLit = railIdx === activeRailIndex;
+            const theme = THEME_PRESETS[SLIDES[slideIdx].themeIndex];
+            return (
+              <button
+                key={slideIdx}
+                type="button"
+                onClick={() => goToSlide(slideIdx)}
+                aria-label={`View slide: ${SLIDES[slideIdx].captionTitle}`}
+                aria-pressed={isLit}
+                className={`rounded-full border-[2.5px] border-white/92 overflow-hidden p-1.5 flex items-center justify-center transition-all duration-500 cursor-pointer ${
+                  isLit ? "w-[74px] h-[74px]" : "w-[50px] h-[50px] opacity-85"
+                }`}
+                style={{
+                  background: `linear-gradient(135deg, ${theme.gradient[0]}, ${theme.gradient[1]})`,
+                  boxShadow: isLit
+                    ? "0 0 0 6px rgba(255,255,255,0.48), 0 10px 24px rgba(60,30,30,0.3)"
+                    : "0 6px 16px rgba(60,30,30,0.22)",
+                }}
+              >
+                <div
+                  className="w-[74%] h-[74%] bg-white rounded-full p-1 flex items-center justify-center overflow-hidden"
+                  dangerouslySetInnerHTML={{ __html: railThumbSvgs[railIdx] }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 5. Floating White Quick-Studio Command Bar (in-flow on mobile, anchored bottom on sm+) */}
       <div
         ref={barRef}
-        className="absolute left-1/2 -translate-x-1/2 z-[15] w-[min(900px,calc(100%-32px))] sm:w-[min(900px,calc(100%-40px))] bottom-[14vh] sm:bottom-[calc(20vh+2px)]"
+        className="relative sm:absolute sm:left-1/2 z-[15] w-[calc(100%-32px)] max-w-[900px] sm:w-[min(900px,calc(100%-40px))] mx-auto mb-8 sm:mb-0 sm:bottom-[clamp(40px,10vh,120px)]"
         style={{
           opacity: introReady ? 1 : 0,
-          transform: introReady
-            ? "translate(-50%, 0px)"
-            : "translate(-50%, 30px)",
+          transform:
+            vw < 640
+              ? introReady
+                ? "translateY(0px)"
+                : "translateY(24px)"
+              : introReady
+                ? "translate(-50%, 0px)"
+                : "translate(-50%, 30px)",
           transition:
             "opacity 1000ms cubic-bezier(.16,1,.3,1) 300ms, transform 1000ms cubic-bezier(.16,1,.3,1) 300ms",
         }}
       >
-        <div className="relative bg-white/93 backdrop-blur-md rounded-[22px] sm:rounded-[26px] shadow-[0_18px_60px_rgba(120,70,60,0.18)] p-2.5 sm:px-3.5 sm:py-2.5 sm:h-[90px] grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-1.5">
-          {/* Field 1: Destination URL (1.35x wider) */}
+        <div className="relative bg-white/94 backdrop-blur-md rounded-[20px] sm:rounded-[26px] shadow-[0_18px_60px_rgba(120,70,60,0.18)] p-2.5 sm:px-3.5 sm:py-2.5 sm:h-[90px] grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-1.5">
+          {/* Field 1: Destination URL (1.35x wider on sm+) */}
           <div
             onClick={() => {
               setActiveField("url");
               setOpenPopover(null);
             }}
-            className={`sm:flex-[1.35] px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center transition-all duration-200 cursor-text ${
+            className={`col-span-2 sm:col-span-1 sm:flex-[1.35] px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center transition-all duration-200 cursor-text ${
               activeField === "url"
                 ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
                 : "hover:bg-white/85"
@@ -711,7 +764,7 @@ export function HeroSection() {
           >
             <div className="flex items-center gap-2 text-[#1d1a1c]">
               <Link2 className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
-              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+              <span className="text-[16px] sm:text-[19px] font-medium leading-tight">
                 Destination
               </span>
             </div>
@@ -732,7 +785,7 @@ export function HeroSection() {
               setActiveField("format");
               setOpenPopover(openPopover === "format" ? null : "format");
             }}
-            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+            className={`sm:flex-1 px-3 py-2.5 sm:px-3.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer min-w-0 ${
               activeField === "format" || openPopover === "format"
                 ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
                 : "hover:bg-white/85"
@@ -740,11 +793,11 @@ export function HeroSection() {
           >
             <div className="flex items-center gap-2 text-[#1d1a1c]">
               <Layers className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
-              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+              <span className="text-[16px] sm:text-[19px] font-medium leading-tight">
                 Format
               </span>
             </div>
-            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate">
+            <span className="mt-0.5 pl-6 text-[12.5px] sm:text-[13px] text-[#8a7f83] truncate w-full">
               {selectedFormat}
             </span>
           </button>
@@ -756,7 +809,7 @@ export function HeroSection() {
               setActiveField("style");
               setOpenPopover(openPopover === "style" ? null : "style");
             }}
-            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+            className={`sm:flex-1 px-3 py-2.5 sm:px-3.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer min-w-0 ${
               activeField === "style" || openPopover === "style"
                 ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
                 : "hover:bg-white/85"
@@ -764,11 +817,11 @@ export function HeroSection() {
           >
             <div className="flex items-center gap-2 text-[#1d1a1c]">
               <Palette className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
-              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+              <span className="text-[16px] sm:text-[19px] font-medium leading-tight">
                 Style
               </span>
             </div>
-            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate capitalize">
+            <span className="mt-0.5 pl-6 text-[12.5px] sm:text-[13px] text-[#8a7f83] truncate capitalize w-full">
               {selectedShape} · {currentTheme.name.split(" ")[0]}
             </span>
           </button>
@@ -780,7 +833,7 @@ export function HeroSection() {
               setActiveField("export");
               setOpenPopover(openPopover === "export" ? null : "export");
             }}
-            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+            className={`col-span-2 sm:col-span-1 sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer min-w-0 ${
               activeField === "export" || openPopover === "export"
                 ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
                 : "hover:bg-white/85"
@@ -788,41 +841,47 @@ export function HeroSection() {
           >
             <div className="flex items-center gap-2 text-[#1d1a1c]">
               <Download className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
-              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+              <span className="text-[16px] sm:text-[19px] font-medium leading-tight">
                 Export
               </span>
             </div>
-            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate">
+            <span className="mt-0.5 pl-6 text-[12.5px] sm:text-[13px] text-[#8a7f83] truncate w-full">
               {exportedFeedback || "Vector SVG / PNG"}
             </span>
           </button>
 
-          {/* Black 40px Square Launch Button */}
+          {/* Black Square Launch Button */}
           <button
             type="button"
             onClick={handleLaunchStudio}
             aria-label="Open Live Interactive Studio"
             title="Open Full Interactive Studio"
-            className="col-span-2 sm:col-span-1 w-full sm:w-[46px] h-[44px] sm:h-[46px] rounded-[11px] bg-[#1d1a1c] hover:bg-[#4a0f3a] text-white flex items-center justify-center gap-2 shrink-0 sm:ml-1 transition-all duration-200 hover:scale-105 sm:hover:scale-110 sm:hover:-rotate-8 shadow-md cursor-pointer"
+            className="col-span-2 sm:col-span-1 w-full sm:w-[46px] h-[44px] sm:h-[46px] rounded-[11px] bg-[#1d1a1c] hover:bg-[#4a0f3a] text-white flex items-center justify-center gap-2 shrink-0 sm:ml-1 transition-all duration-200 hover:scale-[1.02] sm:hover:scale-110 sm:hover:-rotate-8 shadow-md cursor-pointer"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span className="sm:hidden text-sm font-semibold">Open Live Studio</span>
           </button>
 
-          {/* Format Popover */}
+          {/* Format Popover (opens upward so it never clips at hero bottom) */}
           {openPopover === "format" && (
-            <div className="absolute left-0 sm:left-[26%] top-[calc(100%+12px)] w-full sm:w-[320px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30">
+            <div className="absolute left-0 sm:left-[24%] bottom-[calc(100%+12px)] w-full sm:w-[320px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.28)] border border-[#1d1a1c]/8 z-30">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#8a7f83] px-2 pb-2">
                 Select QR Payload Format
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {FORMAT_OPTIONS.map((fmt) => {
                   const active = selectedFormat === fmt.label;
+                  const isDrivePro = fmt.id === "drive";
                   return (
                     <button
                       key={fmt.id}
                       type="button"
                       onClick={() => {
+                        if (isDrivePro) {
+                          setOpenPopover(null);
+                          showPremiumToast("Google Drive QR");
+                          return;
+                        }
                         setSelectedFormat(fmt.label);
                         setOpenPopover("style");
                         setActiveField("style");
@@ -833,13 +892,20 @@ export function HeroSection() {
                           : "bg-[#fdf4ee] hover:bg-[#f7d9c6]/60 text-[#1d1a1c]"
                       }`}
                     >
-                      <div className="text-sm font-semibold">{fmt.label}</div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-sm font-semibold">{fmt.label}</span>
+                        {isDrivePro && (
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-[#f39419] text-white">
+                            PRO
+                          </span>
+                        )}
+                      </div>
                       <div
                         className={`text-[11px] ${
                           active ? "text-white/75" : "text-[#8a7f83]"
                         }`}
                       >
-                        {fmt.desc}
+                        {isDrivePro ? "Coming in Pro version" : fmt.desc}
                       </div>
                     </button>
                   );
@@ -848,15 +914,15 @@ export function HeroSection() {
             </div>
           )}
 
-          {/* Style & Live QR Preview Popover */}
+          {/* Style & Live QR Preview Popover (opens upward) */}
           {openPopover === "style" && (
-            <div className="absolute right-0 sm:right-[14%] top-[calc(100%+12px)] w-full sm:w-[370px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30">
+            <div className="absolute right-0 sm:right-[14%] bottom-[calc(100%+12px)] w-full sm:w-[370px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.28)] border border-[#1d1a1c]/8 z-30">
               <div className="flex items-center gap-4">
                 <div
-                  className="w-28 h-28 shrink-0 rounded-[12px] p-2 border border-[#1d1a1c]/10 bg-white shadow-xs"
+                  className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-[12px] p-2 border border-[#1d1a1c]/10 bg-white shadow-xs"
                   dangerouslySetInnerHTML={{ __html: quickQrSvg }}
                 />
-                <div className="flex-1 space-y-3">
+                <div className="flex-1 space-y-3 min-w-0">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a7f83] mb-1.5">
                       Module Shape
@@ -885,7 +951,7 @@ export function HeroSection() {
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a7f83] mb-1.5">
                       Editorial Palette
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {THEME_PRESETS.slice(0, 5).map((preset, idx) => (
                         <button
                           key={preset.id}
@@ -907,9 +973,9 @@ export function HeroSection() {
             </div>
           )}
 
-          {/* Instant Export Popover */}
+          {/* Instant Export Popover (opens upward) */}
           {openPopover === "export" && (
-            <div className="absolute right-0 top-[calc(100%+12px)] w-full sm:w-[300px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30 space-y-2.5">
+            <div className="absolute right-0 bottom-[calc(100%+12px)] w-full sm:w-[300px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.28)] border border-[#1d1a1c]/8 z-30 space-y-2.5">
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#8a7f83]">
                 <span>Instant On-Device Export</span>
                 <Sparkles className="w-3.5 h-3.5 text-[#f39419]" />

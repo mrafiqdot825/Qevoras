@@ -38,7 +38,7 @@ export function MetricsStrip() {
 
   return (
     <section
-      className="relative -mt-[8vh] sm:-mt-[11vh] z-20 pt-4 pb-12 md:pb-16"
+      className="relative z-20 pt-14 sm:pt-20 pb-14 md:pb-20"
       style={{
         paddingLeft: "clamp(20px, 9.5vw, 170px)",
         paddingRight: "clamp(20px, 9.5vw, 170px)",
