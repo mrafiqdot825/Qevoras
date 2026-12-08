@@ -1,24 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Newsreader } from "next/font/google";
+import { Urbanist, Gilda_Display } from "next/font/google";
 import Script from "next/script";
 import { GlassTransitionProvider } from "./components/GlassTransitionProvider";
 import { FlashlightProvider } from "./components/FlashlightProvider";
 import { PondRippleOverlay } from "./components/PondRippleOverlay";
+import { CustomCursor } from "./components/CustomCursor";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const urbanist = Urbanist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-dm-sans",
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-urbanist",
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const gildaDisplay = Gilda_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  weight: ["400"],
+  variable: "--font-gilda",
   display: "swap",
 });
 
@@ -26,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FBEDE6",
+  themeColor: "#f7d9c6",
 };
 
 export const metadata: Metadata = {
@@ -143,12 +142,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${dmSans.variable} ${newsreader.variable}`}
+      className={`scroll-smooth ${urbanist.variable} ${gildaDisplay.variable}`}
     >
-      <body className="min-h-screen bg-[#FBEDE6] text-[#1A1416] antialiased selection:bg-[#4A0F3A] selection:text-white">
+      <body className="min-h-screen text-[#1d1a1c] antialiased selection:bg-[#4A0F3A] selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:px-4 focus:py-2.5 focus:bg-[#4A0F3A] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#FBE9A8]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:px-4 focus:py-2.5 focus:bg-[#1d1a1c] focus:text-white focus:text-sm focus:font-semibold focus:rounded-xl focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#f39419]"
         >
           Skip to main content
         </a>
@@ -167,6 +166,7 @@ export default function RootLayout({
           <FlashlightProvider>
             {children}
             <PondRippleOverlay />
+            <CustomCursor />
           </FlashlightProvider>
         </GlassTransitionProvider>
       </body>

@@ -11,6 +11,7 @@ import { ScannerSection } from "./components/ScannerSection";
 import { FaqSection } from "./components/FaqSection";
 import { CtaBanner } from "./components/CtaBanner";
 import { Footer } from "./components/Footer";
+import { ScrollReveal } from "./components/ScrollReveal";
 
 const jsonLdSchema = {
   "@context": "https://schema.org",
@@ -273,7 +274,7 @@ const jsonLdSchema = {
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink)] selection:bg-[var(--plum)] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)] selection:bg-[#4a0f3a] selection:text-white">
       {/* Search Engine & Answer Engine (AEO) JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -288,34 +289,54 @@ export default function Home() {
         <HeroSection />
 
         {/* 3. Social Proof & Metrics Strip */}
-        <MetricsStrip />
+        <ScrollReveal>
+          <MetricsStrip />
+        </ScrollReveal>
 
         {/* 4. Supported Data Formats & Feature Tiles Grid */}
-        <DataFormatsGrid />
+        <ScrollReveal>
+          <DataFormatsGrid />
+        </ScrollReveal>
 
         {/* 5. Visual Customization Showcase */}
-        <CustomizationShowcase />
+        <ScrollReveal>
+          <CustomizationShowcase />
+        </ScrollReveal>
 
         {/* 6. Live Interactive Studio Demo Playground */}
-        <InteractiveStudio />
+        <ScrollReveal>
+          <InteractiveStudio />
+        </ScrollReveal>
 
         {/* 7. Curated Designer Templates Gallery */}
-        <TemplatesGallery />
+        <ScrollReveal>
+          <TemplatesGallery />
+        </ScrollReveal>
 
         {/* 8. Vector Export & Print Quality Section */}
-        <VectorExportSection />
+        <ScrollReveal>
+          <VectorExportSection />
+        </ScrollReveal>
 
         {/* 9. Privacy & Offline Safety Guarantee */}
-        <PrivacySection />
+        <ScrollReveal>
+          <PrivacySection />
+        </ScrollReveal>
 
         {/* 10. Built-in Optical Scanner Highlight */}
-        <ScannerSection />
+        <ScrollReveal>
+          <ScannerSection />
+        </ScrollReveal>
 
         {/* 11. Frequently Asked Questions (FAQ) */}
-        <FaqSection />
+        <ScrollReveal>
+          <FaqSection />
+        </ScrollReveal>
 
         {/* 12. Final CTA Banner */}
-        <CtaBanner />
+        <ScrollReveal>
+          <CtaBanner />
+        </ScrollReveal>
       </main>
 
       {/* 13. Footer */}

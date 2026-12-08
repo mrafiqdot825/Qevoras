@@ -51,7 +51,7 @@ export function InteractiveStudio() {
   const [customFg, setCustomFg] = useState<string>("");
 
   // Form states
-  const [urlInput, setUrlInput] = useState("https://rafiqdev.com");
+  const [urlInput, setUrlInput] = useState("https://www.qevoras.com/");
 
   // Google Drive state
   const [driveUrl, setDriveUrl] = useState("https://drive.google.com/drive/folders/1A2B3C_DesignAssetsVault?usp=sharing");

@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  /* Step 1 — Morrow-style Design Tokens */
-  --bg-canvas: #FBEDE6;
-  --bg-surface: #FDF6F2;
-  --bg-card: #FFFFFF;
-  --ink: #1A1416;
-  --ink-muted: #6B6468;
-  --plum: #4A0F3A;
-  --plum-hover: #5C1349;
-  --plum-light: #F7EBF3;
-  --sage: #C9D8BE;
-  --sage-light: #EEF4EA;
-  --butter: #FBE9A8;
-  --butter-light: #FEF9E7;
-  --peach: #F7B9A5;
-  --peach-light: #FDEEE9;
-  --lavender: #D9D4F5;
-  --lavender-light: #F3F1FC;
-  --periwinkle: #AFC0F5;
-  --periwinkle-light: #EBF0FD;
-  --leaf: #8FA67F;
-  --border-subtle: #F0E2DA;
+  /* Cinematic Sunset Peach & Mauve Design System */
+  --bg-canvas: #f7d9c6;
+  --bg-surface: #fdf4ee;
+  --bg-card: #ffffff;
+  --ink: #1d1a1c;
+  --ink-muted: #5c5156;
+  --ink-light: #8a7f83;
+  --plum: #4a0f3a;
+  --plum-hover: #5c1349;
+  --plum-light: #f7ebf3;
+  --accent-orange: #f39419;
+  --accent-star: #f7c325;
+  --accent-heart: #ff4d5e;
+  --sage: #c9d8be;
+  --sage-light: #eef4ea;
+  --butter: #fbe9a8;
+  --butter-light: #fef9e7;
+  --peach: #f7b9a5;
+  --peach-light: #fdeee9;
+  --lavender: #d9d4f5;
+  --lavender-light: #f3f1fc;
+  --periwinkle: #afc0f5;
+  --periwinkle-light: #ebf0fd;
+  --leaf: #8fa67f;
+  --border-subtle: rgba(29, 26, 28, 0.1);
+
+  /* Motion Curves */
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --font-serif: var(--font-newsreader), "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-serif: var(--font-gilda), "Gilda Display", Georgia, serif;
+  --font-sans: var(--font-urbanist), "Urbanist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-gilda), "Gilda Display", Georgia, serif;
 
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
@@ -53,16 +61,30 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
+  background-color: #f7d9c6;
   color: var(--ink);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
+  background: linear-gradient(
+    180deg,
+    #f7d9c6 0%,
+    #f7d9c6 115vh,
+    #fbe7da 175vh,
+    #fdf0e7 100%
+  );
   color: var(--ink);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Custom cursor enabled on fine-pointer desktops when not reduced-motion */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
 }
 
 h1,
@@ -71,79 +93,118 @@ h3,
 h4,
 .font-editorial {
   font-family: var(--font-serif);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
-/* Fluid Typography Utilities */
 .h1-editorial {
-  font-family: var(--font-serif);
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.08;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 0.9;
   letter-spacing: -0.02em;
 }
 
 .h2-editorial {
   font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
-/* Morrow Soft Diffuse Shadows */
+/* Gradient-faded metallic hero typography */
+.hero-metal-word {
+  display: inline-block;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 255, 255, 0.86) 36%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Nav link left-to-right wipe underline */
+.nav-wipe-link {
+  position: relative;
+}
+
+.nav-wipe-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 380ms var(--out);
+}
+
+.nav-wipe-link:hover::after,
+.nav-wipe-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Volumetric screen-blended drifting clouds */
+@keyframes cloudDriftFront {
+  0% {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  100% {
+    transform: translate3d(2.5%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftBack {
+  0% {
+    transform: scaleX(-1) translate3d(-3%, 0, 0);
+  }
+  100% {
+    transform: scaleX(-1) translate3d(3%, -4%, 0);
+  }
+}
+
+.cloud-front {
+  animation: cloudDriftFront 26s ease-in-out infinite alternate;
+}
+
+.cloud-back {
+  animation: cloudDriftBack 34s ease-in-out infinite alternate;
+}
+
+/* Soft diffuse peach-mauve shadows */
 .shadow-editorial-sm {
-  box-shadow: 0 4px 16px rgba(74, 15, 58, 0.04), 0 1px 3px rgba(74, 15, 58, 0.02);
+  box-shadow: 0 6px 20px rgba(110, 60, 50, 0.08);
 }
 
 .shadow-editorial {
-  box-shadow: 0 12px 32px rgba(74, 15, 58, 0.07), 0 2px 6px rgba(74, 15, 58, 0.02);
+  box-shadow: 0 14px 36px rgba(110, 60, 50, 0.14);
 }
 
 .shadow-editorial-lg {
-  box-shadow: 0 20px 48px rgba(74, 15, 58, 0.09), 0 4px 12px rgba(74, 15, 58, 0.03);
+  box-shadow: 0 22px 54px rgba(110, 60, 50, 0.18);
 }
 
-.shadow-editorial-hover {
-  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
-}
-
-.shadow-editorial-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 44px rgba(74, 15, 58, 0.11), 0 6px 14px rgba(74, 15, 58, 0.04);
-}
-
-/* Translucent Editorial Header */
-.editorial-glass-nav {
-  background: rgba(253, 246, 242, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 8px 30px rgba(74, 15, 58, 0.05);
-}
-
-/* Morrow Active Pill */
-.plum-pill-active {
-  background-color: var(--plum);
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(74, 15, 58, 0.25);
-}
-
-/* Smooth custom scrollbars in warm palette */
+/* Smooth custom scrollbars in warm sunset peach palette */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: #f7d9c6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E4D5CE;
+  background: #cfa795;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #CCA89C;
+  background: #b58572;
 }
 
-/* Lightweight fade fallback for constrained/slower devices */
+/* Lightweight fade fallback for glass transition on slower devices */
 @keyframes glassFadeOut {
   from {
     opacity: 0.72;
@@ -157,8 +218,8 @@ h4,
   background: radial-gradient(
     circle at 50% 35%,
     rgba(255, 252, 249, 0.92),
-    rgba(251, 237, 230, 0.86) 60%,
-    rgba(247, 235, 243, 0.8) 100%
+    rgba(247, 217, 198, 0.88) 60%,
+    rgba(247, 235, 243, 0.82) 100%
   );
   animation: glassFadeOut 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -194,6 +255,57 @@ section:focus {
   );
   animation: flashlightFadeIn 220ms ease-out forwards;
   contain: strict;
+}
+
+/* Ambient slow float */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.03);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 11s ease-in-out infinite;
+}
+
+.animate-float-slow-delayed {
+  animation: floatSlow 14s ease-in-out 2.5s infinite;
+}
+
+/* Editorial scroll reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 720ms var(--out),
+    transform 720ms var(--out);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Heart pop animation */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-pop {
+  animation: heartPop 360ms var(--out);
 }
 
 /* Reduced motion support */

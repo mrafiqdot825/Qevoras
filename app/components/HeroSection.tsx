@@ -1,303 +1,943 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { ArrowDown, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Link2,
+  Layers,
+  Palette,
+  Download,
+  Send,
+  Check,
+  Sparkles,
+} from "lucide-react";
 import { THEME_PRESETS } from "../data/theme-presets";
-import { generateQRSVGString } from "../utils/qr-generator";
-import type { ModuleShape, EyeStyle, LogoPreset } from "../utils/qr-generator";
-import { Button } from "./ui/Button";
-import { BotanicalBranch, LeafSpray } from "./icons";
+import {
+  downloadPNG,
+  downloadSVG,
+  generateQRSVGString,
+  type ModuleShape,
+} from "../utils/qr-generator";
+import {
+  getEventImpactOrigin,
+  useGlassTransition,
+} from "./GlassTransitionProvider";
+
+const CLOUD_IMAGE =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85";
+
+interface HeroSlide {
+  id: number;
+  photo: string;
+  photoPos: string;
+  fallbackGradient: string;
+  titleLines: string[];
+  isTwoLine?: boolean;
+  captionTitle: string;
+  captionDesc: string;
+  /** Rail index (0 = top, 1 = middle, 2 = bottom) */
+  railIndex: number;
+  themeIndex: number;
+}
+
+const SLIDES: HeroSlide[] = [
+  {
+    id: 0,
+    photo:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005348_d02f5076-330a-4062-960b-b000a310d6e4.png&w=2400&q=85",
+    photoPos: "center 62%",
+    fallbackGradient:
+      "linear-gradient(160deg, #54404a 0%, #8e616e 38%, #d69386 72%, #f7d9c6 100%)",
+    titleLines: ["WELCOME TO QEVORAS"],
+    captionTitle: "Discover Qevoras",
+    captionDesc:
+      "Craft scan-stopping 3D & vector QR codes with luxury eye geometries and infinite SVG clarity.",
+    railIndex: 2,
+    themeIndex: 0,
+  },
+  {
+    id: 1,
+    photo:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2a7781a6-ffd1-48f1-bb19-051b67063047.png&w=2400&q=85",
+    photoPos: "center 55%",
+    fallbackGradient:
+      "linear-gradient(160deg, #4b3844 0%, #7f5963 40%, #c98f7f 74%, #f7d9c6 100%)",
+    titleLines: ["VECTOR QR STUDIO"],
+    captionTitle: "Live Web Studio",
+    captionDesc:
+      "URLs, Google Drive, Wi-Fi, vCard & more — styled with curated editorial palettes in real time.",
+    railIndex: 1,
+    themeIndex: 1,
+  },
+  {
+    id: 2,
+    photo:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_73725010-6ca6-46d8-a732-fc33275a02e0.png&w=2400&q=85",
+    photoPos: "center 40%",
+    fallbackGradient:
+      "linear-gradient(160deg, #3f4352 0%, #6f6272 42%, #c9988d 76%, #f7d9c6 100%)",
+    titleLines: ["PRIVATE", "OFFLINE"],
+    isTwoLine: true,
+    captionTitle: "Zero Tracking",
+    captionDesc:
+      "100% on-device generation with zero redirects, zero subscriptions, and permanent static codes.",
+    railIndex: 0,
+    themeIndex: 2,
+  },
+];
+
+// Rail thumbnail order: top (slide 2), middle (slide 1), bottom (slide 0)
+const RAIL_SLIDE_MAP = [2, 1, 0];
+
+const FORMAT_OPTIONS = [
+  { id: "url", label: "Website URL", desc: "Direct permanent link" },
+  { id: "drive", label: "Google Drive", desc: "Videos, photos & folders" },
+  { id: "wifi", label: "Wi-Fi Network", desc: "Instant guest connect" },
+  { id: "vcard", label: "Digital vCard", desc: "Executive contact card" },
+  { id: "email", label: "Email Message", desc: "Pre-filled mailto link" },
+  { id: "text", label: "Plain Text", desc: "Notes, passes & events" },
+];
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 export function HeroSection() {
-  const [selectedPresetIndex, setSelectedPresetIndex] = useState(0);
-  const [moduleShape, setModuleShape] = useState<ModuleShape>("rounded");
-  const [eyeStyle, setEyeStyle] = useState<EyeStyle>("rounded");
-  const [logo, setLogo] = useState<LogoPreset>("qevoras");
-  const [activeTab, setActiveTab] = useState<"live" | "app">("live");
+  const { triggerTransition } = useGlassTransition();
 
-  const currentTheme = THEME_PRESETS[selectedPresetIndex];
+  // Slide & misty wipe state
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [prevSlide, setPrevSlide] = useState<number | null>(null);
+  const [wipeProgress, setWipeProgress] = useState(1); // 0..1
+  const [introReady, setIntroReady] = useState(false);
+  const [captionVisible, setCaptionVisible] = useState(false);
 
-  const heroSvgString = useMemo(() => {
+  // Viewport width for responsive rail geometry
+  const [vw, setVw] = useState(1440);
+  const [vh, setVh] = useState(900);
+
+  // Scroll choreography refs (zero React re-render on scroll)
+  const slideStackRef = useRef<HTMLDivElement | null>(null);
+  const bottomCloudRef = useRef<HTMLDivElement | null>(null);
+  const topCloudRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const wipeRafRef = useRef<number | null>(null);
+  const captionTimerRef = useRef<number | null>(null);
+
+  // Command bar state (working Qevoras quick-generator)
+  const [quickUrl, setQuickUrl] = useState("https://www.qevoras.com/");
+  const [selectedFormat, setSelectedFormat] = useState("Website URL");
+  const [selectedThemeIdx, setSelectedThemeIdx] = useState(0);
+  const [selectedShape, setSelectedShape] = useState<ModuleShape>("rounded");
+  const [activeField, setActiveField] = useState<string>("format");
+  const [openPopover, setOpenPopover] = useState<"format" | "style" | "export" | null>(null);
+  const [exportedFeedback, setExportedFeedback] = useState<string | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  const currentTheme = THEME_PRESETS[selectedThemeIdx];
+
+  // Live QR preview for quick command bar & rail thumbnails
+  const quickQrSvg = useMemo(() => {
     return generateQRSVGString({
-      text: "https://rafiqdev.com",
+      text: quickUrl.trim() || "https://www.qevoras.com/",
       fgColor: currentTheme.qrColor,
       bgColor: "#FFFFFF",
-      moduleShape,
-      eyeStyle,
-      logo,
+      moduleShape: selectedShape,
+      eyeStyle: "rounded",
+      logo: "qevoras",
     });
-  }, [currentTheme.qrColor, moduleShape, eyeStyle, logo]);
+  }, [quickUrl, currentTheme.qrColor, selectedShape]);
+
+  const railThumbSvgs = useMemo(() => {
+    return RAIL_SLIDE_MAP.map((slideIdx) => {
+      const theme = THEME_PRESETS[SLIDES[slideIdx].themeIndex];
+      return generateQRSVGString({
+        text: "https://www.qevoras.com/",
+        fgColor: theme.qrColor,
+        bgColor: "#FFFFFF",
+        moduleShape: slideIdx === 0 ? "rounded" : slideIdx === 1 ? "dots" : "square",
+        eyeStyle: "rounded",
+        logo: "qevoras",
+      });
+    });
+  }, []);
+
+  // Intro choreography
+  useEffect(() => {
+    const updateSize = () => {
+      setVw(window.innerWidth);
+      setVh(window.innerHeight);
+    };
+    updateSize();
+    window.addEventListener("resize", updateSize, { passive: true });
+
+    const t1 = window.setTimeout(() => setIntroReady(true), 220);
+    const t2 = window.setTimeout(() => setCaptionVisible(true), 880);
+
+    return () => {
+      window.removeEventListener("resize", updateSize);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
+
+  // Switch slide with 1.25s misty right-to-left wipe
+  const goToSlide = (nextIdx: number) => {
+    if (nextIdx === currentSlide) return;
+
+    if (wipeRafRef.current !== null) {
+      cancelAnimationFrame(wipeRafRef.current);
+    }
+    if (captionTimerRef.current !== null) {
+      window.clearTimeout(captionTimerRef.current);
+    }
+
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setPrevSlide(null);
+      setCurrentSlide(nextIdx);
+      setWipeProgress(1);
+      setCaptionVisible(true);
+      return;
+    }
+
+    setPrevSlide(currentSlide);
+    setCurrentSlide(nextIdx);
+    setWipeProgress(0);
+    setCaptionVisible(false);
+
+    const duration = 1250;
+    const start = performance.now();
+
+    const animateWipe = (now: number) => {
+      const raw = Math.min(1, (now - start) / duration);
+      const eased = easeInOutCubic(raw);
+      setWipeProgress(eased);
+
+      if (raw < 1) {
+        wipeRafRef.current = requestAnimationFrame(animateWipe);
+      } else {
+        setPrevSlide(null);
+        wipeRafRef.current = null;
+      }
+    };
+
+    wipeRafRef.current = requestAnimationFrame(animateWipe);
+    captionTimerRef.current = window.setTimeout(() => {
+      setCaptionVisible(true);
+    }, 650);
+  };
+
+  // Auto-advance every 5.2s
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = window.setInterval(() => {
+      setCurrentSlide((curr) => {
+        const next = (curr + 1) % SLIDES.length;
+        // Trigger wipe via state update outside setState by deferring
+        window.setTimeout(() => goToSlide(next), 0);
+        return curr;
+      });
+    }, 5200);
+    return () => window.clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSlide]);
+
+  // Scroll choreography (direct DOM transforms for 60fps)
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const winH = window.innerHeight || 900;
+
+      if (slideStackRef.current) {
+        slideStackRef.current.style.transform = `translate3d(0, ${y * 0.42}px, 0)`;
+      }
+      if (bottomCloudRef.current) {
+        const scale = 1 + (0.35 * y) / winH;
+        bottomCloudRef.current.style.transform = `translate3d(0, ${-y * 0.38}px, 0) scale(${scale.toFixed(3)})`;
+      }
+      if (topCloudRef.current) {
+        const op = Math.min(1, y / (0.45 * winH));
+        topCloudRef.current.style.opacity = `${op.toFixed(3)}`;
+        topCloudRef.current.style.transform = `translate3d(0, ${-y * 0.2}px, 0)`;
+      }
+      if (railRef.current) {
+        const railOp = Math.max(0, 1 - y / (0.5 * winH));
+        railRef.current.style.opacity = `${railOp.toFixed(3)}`;
+        railRef.current.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Close command bar popovers on outside click
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (barRef.current && !barRef.current.contains(e.target as Node)) {
+        setOpenPopover(null);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  // Compute concentric right-rail geometry
+  const activeRailIndex = SLIDES[currentSlide].railIndex;
+  const activeSize = Math.max(96, Math.min(190, vw * 0.113));
+  const inactiveSize = Math.max(46, Math.min(92, vw * 0.054));
+  const thumbGap = Math.max(8, vw * 0.009);
+  const railCenterX = vw * 0.855;
+  const railStartTop = 74 + Math.max(680, vh) * 0.085;
+
+  const railPositions = RAIL_SLIDE_MAP.map((_, idx) => {
+    let top = railStartTop;
+    for (let j = 0; j < idx; j++) {
+      top += (j === activeRailIndex ? activeSize : inactiveSize) + thumbGap;
+    }
+    const size = idx === activeRailIndex ? activeSize : inactiveSize;
+    return {
+      top,
+      size,
+      centerY: top + size / 2,
+      left: railCenterX - size / 2,
+    };
+  });
+
+  const activePos = railPositions[activeRailIndex];
+  const innerRingR = activeSize / 2 + vw * 0.05;
+  const outerRingR = activeSize / 2 + vw * 0.108;
+  const connectorWidth = Math.max(40, vw * 0.047);
+  const connectorRightGap = vw * 0.008;
+  const connectorLeft = activePos.left - connectorRightGap - connectorWidth;
+
+  // Mask gradient for misty right-to-left wipe
+  const maskOpaqueStop = wipeProgress * 135 - 35;
+  const maskMidStop = wipeProgress * 135 - 17.5;
+  const maskTransparentStop = wipeProgress * 135;
+  const wipeMask =
+    prevSlide !== null
+      ? `linear-gradient(to left, rgba(0,0,0,1) ${maskOpaqueStop}%, rgba(0,0,0,0.6) ${maskMidStop}%, rgba(0,0,0,0) ${maskTransparentStop}%)`
+      : undefined;
+
+  const mistOpacity =
+    prevSlide !== null ? Math.sin(Math.PI * wipeProgress) * 0.95 : 0;
+  const mistLeftPercent = 100 - wipeProgress * 115;
+
+  const handleLaunchStudio = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setOpenPopover(null);
+    const { origin, isKeyboard } = getEventImpactOrigin(e);
+    triggerTransition({
+      href: "#studio",
+      label: "Interactive Studio",
+      origin,
+      isKeyboard,
+    });
+  };
+
+  const handleQuickExport = (kind: "svg" | "png") => {
+    if (kind === "svg") {
+      downloadSVG(quickQrSvg, "qevoras-hero-qr.svg");
+      setExportedFeedback("SVG Downloaded ✓");
+    } else {
+      downloadPNG(quickQrSvg, "qevoras-hero-qr.png", 2048);
+      setExportedFeedback("2048px PNG Downloaded ✓");
+    }
+    window.setTimeout(() => setExportedFeedback(null), 2200);
+  };
+
+  const activeSlide = SLIDES[currentSlide];
 
   return (
-    <section className="relative min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden">
-      {/* Background Soft Organic Pastels & Botanical Spray */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
-        {/* Soft Warm Blobs */}
-        <div className="absolute top-12 left-10 w-96 h-96 bg-[var(--peach)]/25 rounded-full blur-3xl opacity-70" />
-        <div className="absolute top-36 right-16 w-[440px] h-[440px] bg-[var(--sage)]/30 rounded-full blur-3xl opacity-70" />
-        <div className="absolute -top-10 right-1/3 w-80 h-80 bg-[var(--butter)]/35 rounded-full blur-3xl opacity-60" />
-        <div className="absolute top-64 left-1/4 w-72 h-72 bg-[var(--lavender)]/30 rounded-full blur-3xl opacity-60" />
+    <section
+      aria-label="Qevoras Hero Showcase"
+      className="relative w-full h-screen min-h-[680px] overflow-hidden select-none bg-[#54404a]"
+    >
+      {/* 1. Stacked Full-Bleed Slides */}
+      <div
+        ref={slideStackRef}
+        className="absolute inset-0 w-full h-full will-change-transform"
+      >
+        {SLIDES.map((slide, idx) => {
+          const isCurrent = idx === currentSlide;
+          const isPrev = idx === prevSlide;
+          if (!isCurrent && !isPrev) return null;
 
-        {/* Botanical illustration accents */}
-        <div className="hidden lg:block absolute top-28 right-8 opacity-40">
-          <LeafSpray className="w-48 h-48" />
-        </div>
-        <div className="hidden lg:block absolute bottom-12 left-4 opacity-30 -scale-x-100">
-          <BotanicalBranch className="w-40 h-40" />
-        </div>
-      </div>
+          const isIncoming = isCurrent && prevSlide !== null;
+          const photoScale = isIncoming
+            ? 1.12 - 0.08 * wipeProgress
+            : isPrev
+              ? 1.04 + 0.05 * wipeProgress
+              : 1.04;
+          const photoShiftX = isIncoming
+            ? 2 * (1 - wipeProgress)
+            : isPrev
+              ? -2 * wipeProgress
+              : 0;
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-6 sm:pb-8 my-auto flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Column: Editorial Headline & Copy */}
-          <div className="lg:col-span-7 text-center lg:text-left space-y-6 sm:space-y-8">
-            {/* Semantic Entity Identifier for SEO & AEO */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-none bg-[var(--plum-light)] border border-[var(--plum)]/20 text-xs font-semibold text-[var(--plum)] tracking-wider">
-              <span>Qevoras — Free 3D & Vector QR Code Maker</span>
-            </div>
+          return (
+            <div
+              key={slide.id}
+              className="absolute inset-0 w-full h-full"
+              style={{
+                zIndex: isCurrent ? 2 : 1,
+                WebkitMaskImage: isIncoming ? wipeMask : undefined,
+                maskImage: isIncoming ? wipeMask : undefined,
+              }}
+            >
+              {/* Photo + Sunset Mauve Fallback Layer */}
+              <div
+                className="absolute -inset-[3%] bg-cover will-change-transform"
+                style={{
+                  backgroundImage: `url("${slide.photo}"), ${slide.fallbackGradient}`,
+                  backgroundPosition: slide.photoPos,
+                  transform: `translate3d(${photoShiftX}%, 0, 0) scale(${photoScale})`,
+                }}
+              />
 
-            {/* Signature Morrow-Style Headline */}
-            <h1 className="h1-editorial font-bold text-[var(--ink)] tracking-tight">
-              Make QR codes, <br />
-              <span className="italic font-normal text-[var(--plum)]">
-                beautifully.
-              </span>
-            </h1>
+              {/* Top Mauve Tint Band behind Navbar */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(84,64,74,0.44) 0%, rgba(84,64,74,0.12) 28%, transparent 50%)",
+                }}
+              />
 
-            {/* Subtitle */}
-            <p className="text-base sm:text-lg md:text-xl text-[var(--ink-muted)] max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-              Craft scan-stopping, on-brand QR codes with live interactive
-              preview, custom eye shapes, curated editorial palettes, and
-              infinite-resolution vector SVG exports. 100% private & on-device.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <Button
-                variant="primary"
-                size="xl"
-                href="#download"
-                className="w-full sm:w-auto"
-                icon={
-                  <svg
-                    className="w-5 h-5 fill-current text-white"
-                    viewBox="0 0 24 24"
+              {/* Giant Gradient-Faded Urbanist 700 Title (wipes together with photo) */}
+              <div
+                className="absolute pointer-events-none z-[4] max-w-[82vw] sm:max-w-none"
+                style={{
+                  left: slide.isTwoLine ? "7vw" : "2.6vw",
+                  top: slide.isTwoLine
+                    ? "calc(74px + 5vh)"
+                    : "calc(74px + 3.2vh)",
+                }}
+              >
+                {slide.id === 0 ? (
+                  <h1
+                    className="font-sans font-bold uppercase tracking-[-0.02em] sm:whitespace-nowrap"
+                    style={{
+                      fontSize:
+                        vw <= 640
+                          ? "13.2vw"
+                          : slide.isTwoLine
+                            ? "9.6vw"
+                            : "8.25vw",
+                      lineHeight: slide.isTwoLine ? 0.95 : 0.9,
+                    }}
                   >
-                    <path d="M3.609 1.814L13.792 12 3.61 22.186a2.007 2.007 0 0 1-.61-1.464V3.278c0-.575.228-1.096.609-1.464zm11.602 11.602l2.454 2.455-12.784 7.377 10.33-9.832zm2.454-2.832l-2.454 2.454L4.881.756l12.784 7.828zm1.092 1.092l2.84 1.737c.799.489.799 1.287 0 1.776l-2.84 1.737-1.996-1.996 1.996-1.654z" />
-                  </svg>
-                }
-              >
-                Download for Android
-              </Button>
-
-              <Button
-                variant="secondary"
-                size="xl"
-                href="#studio"
-                className="w-full sm:w-auto"
-                icon={<ArrowDown className="w-4 h-4 text-[var(--plum)]" />}
-                iconPosition="right"
-              >
-                Try Live Web Studio
-              </Button>
-            </div>
-
-            {/* Trust points list in rectangular pills */}
-            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs sm:text-sm text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-white/80 border border-[var(--border-subtle)] shadow-xs font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[var(--leaf)]" />
-                Zero Cloud Tracking
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-white/80 border border-[var(--border-subtle)] shadow-xs font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[var(--leaf)]" />
-                Infinite SVG Vector
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-white/80 border border-[var(--border-subtle)] shadow-xs font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[var(--leaf)]" />
-                100% Free & Offline
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Live QR Preview Card over Soft Blob */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-sm sm:max-w-md relative">
-              {/* Soft Organic Dynamic Blob Backdrop - harmonized with active theme */}
-              <div
-                className="absolute -inset-6 rounded-none filter blur-2xl -z-10 transition-all duration-700 ease-out"
-                style={{
-                  background: `radial-gradient(ellipse at 65% 35%, ${currentTheme.gradient[2]} 0%, ${currentTheme.gradient[1]} 50%, ${currentTheme.gradient[0]} 100%)`,
-                  opacity: 0.85,
-                }}
-              />
-              <div
-                className="absolute -inset-3 rounded-none filter blur-xl -z-10 transition-all duration-700 ease-out"
-                style={{
-                  background: `linear-gradient(135deg, ${currentTheme.gradient[1]} 0%, ${currentTheme.gradient[2]} 100%)`,
-                  boxShadow: `0 24px 60px ${currentTheme.glowColor}`,
-                  opacity: 0.6,
-                }}
-              />
-
-              {/* Editorial Preview Card - harmonized with warm body canvas */}
-              <div
-                className="relative rounded-none bg-[var(--bg-surface)]/95 backdrop-blur-md p-6 sm:p-7 border border-[var(--border-subtle)] transition-all duration-500"
-                style={{
-                  boxShadow: `0 20px 48px -12px ${currentTheme.glowColor}, 0 12px 32px rgba(74, 15, 58, 0.06)`,
-                }}
-              >
-                {/* Visual Header / Switcher */}
-                <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full transition-colors duration-500"
-                      style={{ backgroundColor: currentTheme.accentColor }}
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full transition-colors duration-500"
-                      style={{ backgroundColor: currentTheme.gradient[2] }}
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full transition-colors duration-500"
-                      style={{ backgroundColor: currentTheme.gradient[1] }}
-                    />
-                    <span className="text-xs font-semibold text-[var(--ink-muted)] ml-1">
-                      {activeTab === "live"
-                        ? "Live Scannable Preview"
-                        : "Mobile Screen"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center bg-white/70 backdrop-blur-xs p-1 rounded-none text-xs font-medium border border-[var(--border-subtle)]">
-                    <button
-                      onClick={() => setActiveTab("live")}
-                      className={`px-3 py-1 rounded-none transition-all duration-200 select-none cursor-pointer ${
-                        activeTab === "live"
-                          ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                          : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      Interactive
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("app")}
-                      className={`px-3 py-1 rounded-none transition-all duration-200 select-none cursor-pointer ${
-                        activeTab === "app"
-                          ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                          : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      App View
-                    </button>
-                  </div>
-                </div>
-
-                {activeTab === "live" ? (
-                  <>
-                    {/* Live Scannable QR Canvas Container */}
-                    <div
-                      className="mt-5 p-6 rounded-none flex flex-col items-center justify-center relative overflow-hidden transition-all duration-500 shadow-inner"
-                      style={{
-                        background: `linear-gradient(135deg, ${currentTheme.gradient[0]}, ${currentTheme.gradient[1]}, ${currentTheme.gradient[2]})`,
-                      }}
-                    >
-                      {/* Floating QR Code Box (pure white background for 100% scannability) */}
-                      <div className="w-56 h-56 sm:w-60 sm:h-60 p-3.5 bg-white rounded-none shadow-[0_8px_24px_rgba(74,15,58,0.08)] border border-[var(--border-subtle)] flex items-center justify-center transition-all duration-300 hover:scale-[1.02]">
-                        <div
-                          className="w-full h-full"
-                          dangerouslySetInnerHTML={{ __html: heroSvgString }}
-                        />
-                      </div>
-
-                      {/* Status indicator */}
-                      <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-none bg-white/90 backdrop-blur-sm text-[11px] font-semibold text-[var(--ink)] shadow-xs border border-[var(--border-subtle)]">
-                        <span
-                          className="w-2 h-2 rounded-full animate-pulse transition-colors duration-500"
-                          style={{ backgroundColor: currentTheme.accentColor }}
-                        />
-                        <span>Theme: {currentTheme.name}</span>
-                      </div>
-                    </div>
-
-                    {/* Interactive Swatches Bar */}
-                    <div className="mt-5 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[var(--ink)]">
-                          Curated Palettes
-                        </span>
-                        <span className="text-[var(--ink-muted)]">
-                          Select preset
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        {THEME_PRESETS.slice(0, 6).map((preset, idx) => (
-                          <button
-                            key={preset.id}
-                            onClick={() => setSelectedPresetIndex(idx)}
-                            className={`group relative w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-all duration-200 flex items-center justify-center select-none active:scale-90 cursor-pointer ${
-                              selectedPresetIndex === idx
-                                ? "ring-2 ring-offset-2 ring-[var(--plum)] scale-110 shadow-sm"
-                                : "hover:scale-105 opacity-85 hover:opacity-100"
-                            }`}
-                            style={{
-                              background: `linear-gradient(135deg, ${preset.gradient[0]}, ${preset.gradient[2]})`,
-                              border: `1.5px solid ${preset.qrColor}`,
-                            }}
-                            title={preset.name}
+                    {slide.titleLines.map((line, lineIdx) => (
+                      <span key={lineIdx} className="block">
+                        {line.split(" ").map((word, wIdx) => (
+                          <span
+                            key={wIdx}
+                            className="inline-block overflow-hidden mr-[0.22em] align-bottom"
                           >
                             <span
-                              className="w-3.5 h-3.5 rounded-full shadow-inner transition-transform group-hover:scale-110"
-                              style={{ backgroundColor: preset.qrColor }}
-                            />
-                          </button>
+                              className="hero-metal-word"
+                              style={{
+                                transform: introReady
+                                  ? "translateY(0%)"
+                                  : "translateY(105%)",
+                                transition: `transform 1150ms cubic-bezier(.16,1,.3,1) ${wIdx * 90}ms`,
+                              }}
+                            >
+                              {word}
+                            </span>
+                          </span>
                         ))}
-                      </div>
-
-                      {/* Shape Quick Switcher */}
-                      <div className="pt-2 flex items-center justify-between border-t border-[var(--border-subtle)] text-xs">
-                        <span className="font-semibold text-[var(--ink)]">
-                          Module Shape:
-                        </span>
-                        <div className="flex gap-1 bg-white/70 backdrop-blur-xs p-1 rounded-none border border-[var(--border-subtle)]">
-                          {(["rounded", "dots", "square"] as ModuleShape[]).map(
-                            (shape) => (
-                              <button
-                                key={shape}
-                                onClick={() => setModuleShape(shape)}
-                                className={`px-3 py-1 rounded-none text-xs capitalize transition-all duration-200 select-none active:scale-95 cursor-pointer ${
-                                  moduleShape === shape
-                                    ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                                }`}
-                              >
-                                {shape}
-                              </button>
-                            ),
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </>
+                      </span>
+                    ))}
+                  </h1>
                 ) : (
-                  /* App Screenshot Frame */
-                  <div className="mt-4 flex flex-col items-center justify-center animate-in fade-in">
-                    <div className="relative w-full max-w-[260px] rounded-[36px] overflow-hidden border-[6px] border-[var(--ink)] shadow-xl bg-[var(--ink)]">
-                      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-3 bg-[var(--ink)] rounded-full z-10" />
-                      <img
-                        src="/screenshots/01-home.png"
-                        alt="Qevoras Android App Home Screen — 3D and Vector QR Generator"
-                        className="w-full h-auto object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span className="mt-3 text-xs text-[var(--ink-muted)] font-medium">
-                      Native Android App • 60 FPS Tactile Design
-                    </span>
+                  <div
+                    aria-hidden="true"
+                    className="font-sans font-bold uppercase tracking-[-0.02em] sm:whitespace-nowrap"
+                    style={{
+                      fontSize:
+                        vw <= 640
+                          ? "13.2vw"
+                          : slide.isTwoLine
+                            ? "9.6vw"
+                            : "8.25vw",
+                      lineHeight: slide.isTwoLine ? 0.95 : 0.9,
+                    }}
+                  >
+                    {slide.titleLines.map((line, lineIdx) => (
+                      <span key={lineIdx} className="block">
+                        {line.split(" ").map((word, wIdx) => (
+                          <span
+                            key={wIdx}
+                            className="inline-block overflow-hidden mr-[0.22em] align-bottom"
+                          >
+                            <span className="hero-metal-word">{word}</span>
+                          </span>
+                        ))}
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>
             </div>
+          );
+        })}
+      </div>
+
+      {/* 2. Mist Band Riding Along the Wipe Edge */}
+      {prevSlide !== null && (
+        <div
+          aria-hidden="true"
+          className="absolute top-0 bottom-0 z-[6] pointer-events-none"
+          style={{
+            width: "34vw",
+            left: `${mistLeftPercent}%`,
+            opacity: mistOpacity,
+            filter: "blur(10px)",
+            background:
+              "radial-gradient(ellipse at center, rgba(255,236,226,0.78) 0%, rgba(255,236,226,0.32) 45%, transparent 75%)",
+          }}
+        />
+      )}
+
+      {/* 3. Volumetric Screen-Blended Drifting Clouds */}
+      <div
+        ref={bottomCloudRef}
+        aria-hidden="true"
+        className="absolute -left-[4%] -right-[4%] -bottom-[6%] h-[78%] z-[7] pointer-events-none mix-blend-screen will-change-transform"
+      >
+        <div
+          className="cloud-front absolute inset-0 bg-cover bg-bottom opacity-95"
+          style={{
+            backgroundImage: `url("${CLOUD_IMAGE}")`,
+            WebkitMaskImage:
+              "linear-gradient(180deg, transparent 0%, black 38%, black 100%)",
+            maskImage:
+              "linear-gradient(180deg, transparent 0%, black 38%, black 100%)",
+          }}
+        />
+        <div
+          className="cloud-back absolute inset-0 bg-cover bg-bottom opacity-85"
+          style={{
+            backgroundImage: `url("${CLOUD_IMAGE}")`,
+            WebkitMaskImage:
+              "linear-gradient(180deg, transparent 0%, black 38%, black 100%)",
+            maskImage:
+              "linear-gradient(180deg, transparent 0%, black 38%, black 100%)",
+          }}
+        />
+      </div>
+
+      {/* Top Flipped Cloud Layer (fades in on scroll) */}
+      <div
+        ref={topCloudRef}
+        aria-hidden="true"
+        className="absolute -left-[4%] -right-[4%] -top-[30%] h-[80%] z-[7] pointer-events-none mix-blend-screen opacity-0 will-change-transform"
+      >
+        <div
+          className="w-full h-full bg-cover bg-top -scale-y-100"
+          style={{
+            backgroundImage: `url("${CLOUD_IMAGE}")`,
+            WebkitMaskImage:
+              "linear-gradient(0deg, transparent 0%, black 42%, black 100%)",
+            maskImage:
+              "linear-gradient(0deg, transparent 0%, black 42%, black 100%)",
+          }}
+        />
+      </div>
+
+      {/* Bottom Peach Fade Melting Seamlessly into #f7d9c6 */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-[46%] z-[8] pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(247,217,198,0) 0%, rgba(247,217,198,0.45) 45%, rgba(247,217,198,0.92) 82%, #f7d9c6 100%)",
+        }}
+      />
+
+      {/* 4. Right Rail: Round Thumbnails on Thin Concentric Rings + Caption */}
+      <div
+        ref={railRef}
+        className="absolute inset-0 z-[10] pointer-events-none will-change-transform"
+      >
+        {/* Two Thin Concentric Circles Centered on Active Thumbnail */}
+        {[innerRingR, outerRingR].map((radius, rIdx) => (
+          <div
+            key={rIdx}
+            aria-hidden="true"
+            className="absolute rounded-full border-[1.6px] border-white/50 pointer-events-none"
+            style={{
+              width: `${radius * 2}px`,
+              height: `${radius * 2}px`,
+              left: `${railCenterX - radius}px`,
+              top: `${activePos.centerY - radius}px`,
+              opacity: introReady ? 1 : 0,
+              transition:
+                "top 900ms cubic-bezier(.65,0,.35,1), left 900ms cubic-bezier(.65,0,.35,1), width 900ms cubic-bezier(.65,0,.35,1), height 900ms cubic-bezier(.65,0,.35,1), opacity 900ms ease",
+            }}
+          />
+        ))}
+
+        {/* Horizontal White Connector Bar (hidden <= 640px) */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block absolute h-[3px] rounded-full bg-white/95"
+          style={{
+            width: `${connectorWidth}px`,
+            left: `${connectorLeft}px`,
+            top: `${activePos.centerY - 1.5}px`,
+            transformOrigin: "right center",
+            transform: captionVisible ? "scaleX(1)" : "scaleX(0)",
+            transition:
+              "top 900ms cubic-bezier(.65,0,.35,1), left 900ms cubic-bezier(.65,0,.35,1), transform 550ms cubic-bezier(.16,1,.3,1)",
+          }}
+        />
+
+        {/* Caption Block Left of Connector (hidden <= 640px) */}
+        <div
+          className="hidden sm:flex items-center gap-4 absolute"
+          style={{
+            right: `${Math.max(16, vw - connectorLeft + 18)}px`,
+            top: `${activePos.centerY}px`,
+            transform: "translateY(-50%)",
+            transition: "top 900ms cubic-bezier(.65,0,.35,1)",
+          }}
+        >
+          {/* Text Clip-Path Reveal */}
+          <div
+            className="text-right max-w-[255px]"
+            style={{
+              clipPath: captionVisible
+                ? "inset(0 0% 0 0)"
+                : "inset(0 100% 0 0)",
+              transition: "clip-path 900ms cubic-bezier(.16,1,.3,1)",
+            }}
+          >
+            <div
+              className="font-sans font-light text-white leading-tight"
+              style={{
+                fontSize: "clamp(26px, 2.75vw, 40px)",
+                textShadow: "0 4px 20px rgba(45,25,35,0.35)",
+              }}
+            >
+              {activeSlide.captionTitle}
+            </div>
+            <p
+              className="mt-1.5 text-white/88 leading-snug"
+              style={{
+                fontSize: "clamp(12px, 1vw, 14.5px)",
+                textShadow: "0 2px 12px rgba(45,25,35,0.3)",
+              }}
+            >
+              {activeSlide.captionDesc}
+            </p>
           </div>
+
+          {/* 3px Vertical White Bar */}
+          <div
+            aria-hidden="true"
+            className="w-[3px] rounded-full bg-white/95 shrink-0"
+            style={{
+              height: `${Math.max(84, vw * 0.065)}px`,
+              transformOrigin: "top center",
+              transform: captionVisible ? "scaleY(1)" : "scaleY(0)",
+              transition: "transform 600ms cubic-bezier(.16,1,.3,1)",
+            }}
+          />
+        </div>
+
+        {/* Three Round Interactive Thumbnails */}
+        {RAIL_SLIDE_MAP.map((slideIdx, railIdx) => {
+          const pos = railPositions[railIdx];
+          const isLit = railIdx === activeRailIndex;
+          const theme = THEME_PRESETS[SLIDES[slideIdx].themeIndex];
+
+          return (
+            <button
+              key={slideIdx}
+              type="button"
+              onClick={() => goToSlide(slideIdx)}
+              aria-label={`View slide: ${SLIDES[slideIdx].captionTitle}`}
+              aria-pressed={isLit}
+              className="pointer-events-auto absolute rounded-full border-[3px] border-white/92 bg-white overflow-hidden p-2.5 flex items-center justify-center group cursor-pointer hover:scale-[1.07]"
+              style={{
+                top: `${pos.top}px`,
+                left: `${pos.left}px`,
+                width: `${pos.size}px`,
+                height: `${pos.size}px`,
+                background: `linear-gradient(135deg, ${theme.gradient[0]}, ${theme.gradient[1]})`,
+                boxShadow: isLit
+                  ? "0 0 0 9px rgba(255,255,255,0.55), 0 14px 34px rgba(60,30,30,0.32)"
+                  : "0 10px 26px rgba(60,30,30,0.28)",
+                transform: introReady ? "scale(1)" : "scale(0)",
+                transition: `top 900ms cubic-bezier(.65,0,.35,1), left 900ms cubic-bezier(.65,0,.35,1), width 900ms cubic-bezier(.65,0,.35,1), height 900ms cubic-bezier(.65,0,.35,1), box-shadow 500ms ease, transform 700ms cubic-bezier(.16,1,.3,1) ${350 + railIdx * 140}ms`,
+              }}
+            >
+              <div
+                className="w-[74%] h-[74%] bg-white rounded-full p-1.5 shadow-xs flex items-center justify-center overflow-hidden"
+                dangerouslySetInnerHTML={{ __html: railThumbSvgs[railIdx] }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 5. Floating White Quick-Studio Command Bar (bottom: 20vh + 2px) */}
+      <div
+        ref={barRef}
+        className="absolute left-1/2 -translate-x-1/2 z-[15] w-[min(900px,calc(100%-32px))] sm:w-[min(900px,calc(100%-40px))] bottom-[14vh] sm:bottom-[calc(20vh+2px)]"
+        style={{
+          opacity: introReady ? 1 : 0,
+          transform: introReady
+            ? "translate(-50%, 0px)"
+            : "translate(-50%, 30px)",
+          transition:
+            "opacity 1000ms cubic-bezier(.16,1,.3,1) 300ms, transform 1000ms cubic-bezier(.16,1,.3,1) 300ms",
+        }}
+      >
+        <div className="relative bg-white/93 backdrop-blur-md rounded-[22px] sm:rounded-[26px] shadow-[0_18px_60px_rgba(120,70,60,0.18)] p-2.5 sm:px-3.5 sm:py-2.5 sm:h-[90px] grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-1.5">
+          {/* Field 1: Destination URL (1.35x wider) */}
+          <div
+            onClick={() => {
+              setActiveField("url");
+              setOpenPopover(null);
+            }}
+            className={`sm:flex-[1.35] px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center transition-all duration-200 cursor-text ${
+              activeField === "url"
+                ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
+                : "hover:bg-white/85"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[#1d1a1c]">
+              <Link2 className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
+              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+                Destination
+              </span>
+            </div>
+            <input
+              type="text"
+              value={quickUrl}
+              onChange={(e) => setQuickUrl(e.target.value)}
+              aria-label="Quick QR Destination URL"
+              placeholder="https://www.qevoras.com/"
+              className="mt-0.5 pl-6 text-[13px] text-[#5c5156] bg-transparent outline-none truncate w-full placeholder:text-[#8a7f83]"
+            />
+          </div>
+
+          {/* Field 2: Format Popover Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveField("format");
+              setOpenPopover(openPopover === "format" ? null : "format");
+            }}
+            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+              activeField === "format" || openPopover === "format"
+                ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
+                : "hover:bg-white/85"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[#1d1a1c]">
+              <Layers className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
+              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+                Format
+              </span>
+            </div>
+            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate">
+              {selectedFormat}
+            </span>
+          </button>
+
+          {/* Field 3: Style & Palette Popover Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveField("style");
+              setOpenPopover(openPopover === "style" ? null : "style");
+            }}
+            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+              activeField === "style" || openPopover === "style"
+                ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
+                : "hover:bg-white/85"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[#1d1a1c]">
+              <Palette className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
+              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+                Style
+              </span>
+            </div>
+            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate capitalize">
+              {selectedShape} · {currentTheme.name.split(" ")[0]}
+            </span>
+          </button>
+
+          {/* Field 4: Instant Export Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveField("export");
+              setOpenPopover(openPopover === "export" ? null : "export");
+            }}
+            className={`sm:flex-1 px-3.5 py-2.5 sm:h-[72px] rounded-[14px] flex flex-col justify-center text-left transition-all duration-200 cursor-pointer ${
+              activeField === "export" || openPopover === "export"
+                ? "bg-white shadow-[0_8px_24px_rgba(120,80,70,0.14)]"
+                : "hover:bg-white/85"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[#1d1a1c]">
+              <Download className="w-4 h-4 shrink-0 text-[#5c5156]" aria-hidden="true" />
+              <span className="text-[17px] sm:text-[20px] font-medium leading-tight">
+                Export
+              </span>
+            </div>
+            <span className="mt-0.5 pl-6 text-[13px] text-[#8a7f83] truncate">
+              {exportedFeedback || "Vector SVG / PNG"}
+            </span>
+          </button>
+
+          {/* Black 40px Square Launch Button */}
+          <button
+            type="button"
+            onClick={handleLaunchStudio}
+            aria-label="Open Live Interactive Studio"
+            title="Open Full Interactive Studio"
+            className="col-span-2 sm:col-span-1 w-full sm:w-[46px] h-[44px] sm:h-[46px] rounded-[11px] bg-[#1d1a1c] hover:bg-[#4a0f3a] text-white flex items-center justify-center gap-2 shrink-0 sm:ml-1 transition-all duration-200 hover:scale-105 sm:hover:scale-110 sm:hover:-rotate-8 shadow-md cursor-pointer"
+          >
+            <Send className="w-4 h-4" aria-hidden="true" />
+            <span className="sm:hidden text-sm font-semibold">Open Live Studio</span>
+          </button>
+
+          {/* Format Popover */}
+          {openPopover === "format" && (
+            <div className="absolute left-0 sm:left-[26%] top-[calc(100%+12px)] w-full sm:w-[320px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#8a7f83] px-2 pb-2">
+                Select QR Payload Format
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {FORMAT_OPTIONS.map((fmt) => {
+                  const active = selectedFormat === fmt.label;
+                  return (
+                    <button
+                      key={fmt.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFormat(fmt.label);
+                        setOpenPopover("style");
+                        setActiveField("style");
+                      }}
+                      className={`p-2.5 rounded-[12px] text-left transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#1d1a1c] text-white"
+                          : "bg-[#fdf4ee] hover:bg-[#f7d9c6]/60 text-[#1d1a1c]"
+                      }`}
+                    >
+                      <div className="text-sm font-semibold">{fmt.label}</div>
+                      <div
+                        className={`text-[11px] ${
+                          active ? "text-white/75" : "text-[#8a7f83]"
+                        }`}
+                      >
+                        {fmt.desc}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Style & Live QR Preview Popover */}
+          {openPopover === "style" && (
+            <div className="absolute right-0 sm:right-[14%] top-[calc(100%+12px)] w-full sm:w-[370px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30">
+              <div className="flex items-center gap-4">
+                <div
+                  className="w-28 h-28 shrink-0 rounded-[12px] p-2 border border-[#1d1a1c]/10 bg-white shadow-xs"
+                  dangerouslySetInnerHTML={{ __html: quickQrSvg }}
+                />
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a7f83] mb-1.5">
+                      Module Shape
+                    </div>
+                    <div className="flex gap-1">
+                      {(["rounded", "dots", "square"] as ModuleShape[]).map(
+                        (shape) => (
+                          <button
+                            key={shape}
+                            type="button"
+                            onClick={() => setSelectedShape(shape)}
+                            className={`flex-1 py-1.5 text-xs rounded-[8px] capitalize font-medium transition-colors cursor-pointer ${
+                              selectedShape === shape
+                                ? "bg-[#1d1a1c] text-white"
+                                : "bg-[#fdf4ee] text-[#5c5156] hover:bg-[#f7d9c6]/70"
+                            }`}
+                          >
+                            {shape}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a7f83] mb-1.5">
+                      Editorial Palette
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {THEME_PRESETS.slice(0, 5).map((preset, idx) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => setSelectedThemeIdx(idx)}
+                          title={preset.name}
+                          className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+                            selectedThemeIdx === idx
+                              ? "scale-110 border-[#1d1a1c]"
+                              : "border-white shadow-xs hover:scale-105"
+                          }`}
+                          style={{ backgroundColor: preset.qrColor }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Instant Export Popover */}
+          {openPopover === "export" && (
+            <div className="absolute right-0 top-[calc(100%+12px)] w-full sm:w-[300px] bg-white rounded-[18px] p-4 shadow-[0_24px_64px_rgba(84,64,74,0.24)] border border-[#1d1a1c]/8 z-30 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#8a7f83]">
+                <span>Instant On-Device Export</span>
+                <Sparkles className="w-3.5 h-3.5 text-[#f39419]" />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleQuickExport("svg")}
+                className="w-full py-2.5 px-4 rounded-[12px] bg-[#f39419] hover:bg-[#df8410] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Infinite Vector SVG</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickExport("png")}
+                className="w-full py-2.5 px-4 rounded-[12px] bg-[#1d1a1c] hover:bg-[#322b2f] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download 2048px PNG</span>
+              </button>
+              {exportedFeedback && (
+                <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1b5e36] pt-1">
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{exportedFeedback}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

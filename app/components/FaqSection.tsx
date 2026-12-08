@@ -58,34 +58,58 @@ export function FaqSection() {
         <div className="space-y-4">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
+            const panelId = `faq-panel-${idx}`;
             return (
               <div
                 key={idx}
-                className="bg-[var(--bg-surface)] rounded-none border border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(74,15,58,0.03)] hover:shadow-[0_10px_28px_rgba(74,15,58,0.06)] overflow-hidden transition-all duration-200"
+                className={`relative bg-[var(--bg-surface)] rounded-none border transition-all duration-300 overflow-hidden ${
+                  isOpen
+                    ? "border-[var(--plum)]/30 shadow-[0_12px_32px_rgba(74,15,58,0.08)]"
+                    : "border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(74,15,58,0.03)] hover:shadow-[0_10px_28px_rgba(74,15,58,0.06)]"
+                }`}
               >
+                {/* Active left editorial plum accent bar */}
+                <div
+                  className={`absolute top-0 bottom-0 left-0 w-1 bg-[var(--plum)] transition-opacity duration-300 ${
+                    isOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                  aria-hidden="true"
+                />
                 <button
+                  type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full py-5 px-6 sm:px-7 flex items-center justify-between text-left gap-4 hover:bg-[var(--bg-canvas)]/60 transition-colors select-none group"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full py-5 px-6 sm:px-7 flex items-center justify-between text-left gap-4 hover:bg-[var(--bg-canvas)]/60 transition-colors select-none group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--plum)]"
                 >
                   <span className="font-serif text-base sm:text-lg font-bold text-[var(--ink)] group-hover:text-[var(--plum)] transition-colors">
                     {faq.q}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shrink-0 ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 shrink-0 ${
                       isOpen
-                        ? "rotate-180 bg-[var(--plum)] text-white shadow-2xs"
-                        : "bg-[var(--bg-canvas)] text-[var(--ink-muted)] group-hover:bg-[var(--bg-surface)]"
+                        ? "rotate-180 bg-[var(--plum)] text-white shadow-xs"
+                        : "bg-[var(--bg-canvas)] text-[var(--ink-muted)] group-hover:bg-white"
                     }`}
                   >
-                    <ChevronDown className="w-4 h-4" />
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="px-6 sm:px-7 pb-6 pt-1 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed border-t border-[var(--border-subtle)] animate-in fade-in duration-200">
-                    {faq.a}
+                <div
+                  id={panelId}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-6 sm:px-7 pb-6 pt-3 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed border-t border-[var(--border-subtle)]/80">
+                      {faq.a}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

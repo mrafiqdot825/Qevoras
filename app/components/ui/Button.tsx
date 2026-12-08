@@ -30,27 +30,27 @@ export interface ButtonProps
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--plum)] hover:bg-[var(--plum-hover)] text-white shadow-[0_8px_20px_rgba(74,15,58,0.2)] hover:shadow-[0_12px_28px_rgba(74,15,58,0.28)] border border-transparent active:scale-[0.98]",
+    "bg-[#f39419] hover:bg-[#df8410] text-white shadow-[0_10px_24px_rgba(243,148,25,0.28)] hover:shadow-[0_14px_30px_rgba(243,148,25,0.36)] border border-transparent active:scale-[0.98]",
   secondary:
-    "bg-white hover:bg-[var(--bg-surface)] text-[var(--ink)] border border-[var(--border-subtle)] shadow-[0_4px_16px_rgba(74,15,58,0.05)] hover:shadow-[0_8px_24px_rgba(74,15,58,0.09)] active:scale-[0.98]",
+    "bg-white hover:bg-[#fdf4ee] text-[#1d1a1c] border border-[#1d1a1c]/12 shadow-[0_6px_18px_rgba(110,60,50,0.08)] hover:shadow-[0_10px_26px_rgba(110,60,50,0.14)] active:scale-[0.98]",
   surface:
-    "bg-[var(--bg-surface)] hover:bg-white text-[var(--ink)] border border-[var(--border-subtle)] shadow-xs hover:shadow-md active:scale-[0.98]",
+    "bg-[#fdf4ee] hover:bg-white text-[#1d1a1c] border border-[#1d1a1c]/10 shadow-xs hover:shadow-md active:scale-[0.98]",
   outline:
-    "bg-transparent hover:bg-white/70 text-[var(--ink)] border border-[var(--border-subtle)] hover:border-[var(--plum)] active:scale-[0.98]",
+    "bg-transparent hover:bg-[#1d1a1c] text-[#1d1a1c] hover:text-white border-[1.4px] border-[#1d1a1c] active:scale-[0.98]",
   ghost:
-    "bg-transparent hover:bg-white/60 text-[var(--ink-muted)] hover:text-[var(--ink)] border border-transparent active:scale-[0.98]",
+    "bg-transparent hover:bg-white/60 text-[#5c5156] hover:text-[#1d1a1c] border border-transparent active:scale-[0.98]",
   dark:
-    "bg-[var(--ink)] hover:bg-[#2C2226] text-white border border-transparent shadow-[0_8px_20px_rgba(26,20,22,0.25)] active:scale-[0.98]",
+    "bg-[#1d1a1c] hover:bg-[#322b2f] text-white border border-transparent shadow-[0_10px_24px_rgba(29,26,28,0.25)] active:scale-[0.98]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  xs: "px-3 py-1 text-xs rounded-none gap-1.5 font-medium",
-  sm: "px-4 py-2 text-xs sm:text-sm rounded-none gap-2 font-medium",
-  md: "px-5 py-2.5 text-sm sm:text-base rounded-none gap-2.5 font-medium",
-  lg: "px-7 py-3.5 text-base rounded-none gap-3 font-semibold",
-  xl: "px-8 py-4 text-base sm:text-lg rounded-none gap-3.5 font-semibold",
-  icon: "p-2.5 rounded-none aspect-square items-center justify-center",
-  "icon-sm": "p-1.5 rounded-none aspect-square items-center justify-center",
+  xs: "px-3.5 py-1.5 text-xs rounded-[10px] gap-1.5 font-medium",
+  sm: "px-4 py-2 text-xs sm:text-sm rounded-[11px] gap-2 font-medium",
+  md: "px-5 py-2.5 text-sm sm:text-base rounded-[12px] gap-2.5 font-medium",
+  lg: "px-7 py-3.5 text-base rounded-full gap-3 font-semibold",
+  xl: "px-8 py-4 text-base sm:text-lg rounded-full gap-3.5 font-semibold",
+  icon: "p-2.5 rounded-[11px] aspect-square items-center justify-center",
+  "icon-sm": "p-1.5 rounded-[9px] aspect-square items-center justify-center",
 };
 
 export const Button = forwardRef<
