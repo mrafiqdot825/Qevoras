@@ -18,6 +18,7 @@ import {
   useGlassTransition,
 } from "./GlassTransitionProvider";
 import { useFlashlight } from "./FlashlightProvider";
+import { QevorasWordmark } from "./QevorasWordmark";
 
 export function Navbar() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -115,20 +116,10 @@ export function Navbar() {
             <a
               href="#"
               onClick={(e) => handleNavClick(e, "#", "Overview")}
-              className="flex items-center gap-2.5 group select-none"
+              className="flex items-center group select-none"
+              aria-label="Qevoras Home"
             >
-              <img
-                src="/assets/images/navbar-logo.png"
-                alt="Qevoras Logo"
-                width={32}
-                height={32}
-                decoding="async"
-                fetchPriority="high"
-                className="w-8 h-8 object-contain rounded-[8px] shadow-xs transition-transform group-hover:scale-105"
-              />
-              <span className="font-sans font-light text-[24px] sm:text-[26px] tracking-[-0.015em] leading-none">
-                Qevoras
-              </span>
+              <QevorasWordmark variant="navbar" />
             </a>
 
             <div

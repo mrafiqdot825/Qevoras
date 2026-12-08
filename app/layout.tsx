@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Urbanist, Gilda_Display } from "next/font/google";
 import Script from "next/script";
-import { GlassTransitionProvider } from "./components/GlassTransitionProvider";
-import { FlashlightProvider } from "./components/FlashlightProvider";
-import { PondRippleOverlay } from "./components/PondRippleOverlay";
-import { CustomCursor } from "./components/CustomCursor";
-import { PremiumToastProvider } from "./components/PremiumToastProvider";
+import { GlassTransitionProvider } from "../components/GlassTransitionProvider";
+import { FlashlightProvider } from "../components/FlashlightProvider";
+import { PondRippleOverlay } from "../components/PondRippleOverlay";
+import { CustomCursor } from "../components/CustomCursor";
+import { PremiumToastProvider } from "../components/PremiumToastProvider";
 import "./globals.css";
 
 const urbanist = Urbanist({
@@ -32,7 +32,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.qevoras.com"),
   title: {
-    default: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+    default:
+      "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
     template: "%s | Qevoras",
   },
   description:
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     "static QR code maker",
     "print ready QR code",
   ],
-  authors: [{ name: "Muhammad Rafiq", url: "https://mrafiq.vercel.app/" }],
+  authors: [{ name: "Muhammad Rafiq", url: "https://rafiqdev.com/" }],
   creator: "Muhammad Rafiq",
   publisher: "Qevoras",
   applicationName: "Qevoras",

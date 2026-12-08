@@ -1,17 +1,17 @@
-import { Navbar } from "./components/Navbar";
-import { HeroSection } from "./components/HeroSection";
-import { MetricsStrip } from "./components/MetricsStrip";
-import { InteractiveStudio } from "./components/InteractiveStudio";
-import { CustomizationShowcase } from "./components/CustomizationShowcase";
-import { DataFormatsGrid } from "./components/DataFormatsGrid";
-import { TemplatesGallery } from "./components/TemplatesGallery";
-import { VectorExportSection } from "./components/VectorExportSection";
-import { PrivacySection } from "./components/PrivacySection";
-import { ScannerSection } from "./components/ScannerSection";
-import { FaqSection } from "./components/FaqSection";
-import { CtaBanner } from "./components/CtaBanner";
-import { Footer } from "./components/Footer";
-import { ScrollReveal } from "./components/ScrollReveal";
+import { Navbar } from "../components/Navbar";
+import { HeroSection } from "../components/HeroSection";
+import { MetricsStrip } from "../components/MetricsStrip";
+import { InteractiveStudio } from "../components/InteractiveStudio";
+import { CustomizationShowcase } from "../components/CustomizationShowcase";
+import { DataFormatsGrid } from "../components/DataFormatsGrid";
+import { TemplatesGallery } from "../components/TemplatesGallery";
+import { VectorExportSection } from "../components/VectorExportSection";
+import { PrivacySection } from "../components/PrivacySection";
+import { ScannerSection } from "../components/ScannerSection";
+import { FaqSection } from "../components/FaqSection";
+import { CtaBanner } from "../components/CtaBanner";
+import { Footer } from "../components/Footer";
+import { ScrollReveal } from "../components/ScrollReveal";
 
 const jsonLdSchema = {
   "@context": "https://schema.org",
@@ -136,12 +136,9 @@ const jsonLdSchema = {
       founder: {
         "@type": "Person",
         name: "Muhammad Rafiq",
-        url: "https://mrafiq.vercel.app/",
+        url: "https://rafiqdev.com/",
       },
-      sameAs: [
-        "https://github.com/mrafiqdot825",
-        "https://mrafiq.vercel.app/",
-      ],
+      sameAs: ["https://github.com/mrafiqdot825", "https://rafiqdev.com/"],
     },
     {
       "@type": "WebSite",

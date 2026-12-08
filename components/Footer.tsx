@@ -8,6 +8,7 @@ import {
   getEventImpactOrigin,
   useGlassTransition,
 } from "./GlassTransitionProvider";
+import { QevorasWordmark } from "./QevorasWordmark";
 
 export function Footer() {
   const { triggerTransition } = useGlassTransition();
@@ -28,18 +29,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[var(--border-subtle)]">
           {/* Brand Info (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 shrink-0 transition-transform hover:scale-105">
-                <img
-                  src="/assets/images/icon.png"
-                  alt="Qevoras Icon"
-                  className="w-full h-full object-contain drop-shadow-xs"
-                />
-              </div>
-              <span className="font-serif text-2xl font-bold text-[var(--ink)] tracking-tight">
-                Qevoras
-              </span>
-            </div>
+            <QevorasWordmark variant="footer" />
             <p className="text-sm text-[var(--ink-muted)] leading-relaxed max-w-sm">
               Artistic 3D & Vector QR Maker with 100% on-device privacy. Built
               for freelancers, business owners, graphic designers, and event
