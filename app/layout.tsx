@@ -31,9 +31,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.qevoras.com"),
-  title: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+  title: {
+    default: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+    template: "%s | Qevoras",
+  },
   description:
     "Generate free, scan-tested 3D & vector QR codes with custom shapes, luxury eye styles, and infinite SVG export. 100% private, offline, zero redirects, zero expiry.",
+  referrer: "origin-when-cross-origin",
   keywords: [
     "free QR code generator",
     "vector QR code SVG",
@@ -57,6 +61,10 @@ export const metadata: Metadata = {
   category: "Design & Developer Tools",
   alternates: {
     canonical: "https://www.qevoras.com/",
+    languages: {
+      "en-US": "https://www.qevoras.com/",
+      "x-default": "https://www.qevoras.com/",
+    },
   },
   robots: {
     index: true,
@@ -92,6 +100,15 @@ export const metadata: Metadata = {
       "Craft scan-stopping, custom branded QR codes with live interactive preview, custom shapes, luxury palettes, and infinite vector SVG export. 100% private & offline.",
     images: [
       {
+        url: "https://www.qevoras.com/assets/images/qevoras-social-landscape.png",
+        secureUrl:
+          "https://www.qevoras.com/assets/images/qevoras-social-landscape.png",
+        width: 1200,
+        height: 630,
+        alt: "Qevoras — Free 3D & Vector QR Code Maker with Infinite SVG Export",
+        type: "image/png",
+      },
+      {
         url: "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
         secureUrl:
           "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
@@ -111,8 +128,8 @@ export const metadata: Metadata = {
       "Craft scan-stopping, on-brand QR codes with vector SVG export and 100% on-device privacy. Zero tracking redirects, zero expiry.",
     images: [
       {
-        url: "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
-        alt: "Qevoras — Artistic 3D & Vector QR Code Maker",
+        url: "https://www.qevoras.com/assets/images/qevoras-social-landscape.png",
+        alt: "Qevoras — Free 3D & Vector QR Code Maker with Infinite SVG Export",
       },
     ],
   },
@@ -129,6 +146,12 @@ export default function RootLayout({
       className={`scroll-smooth ${dmSans.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-[#FBEDE6] text-[#1A1416] antialiased selection:bg-[#4A0F3A] selection:text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:px-4 focus:py-2.5 focus:bg-[#4A0F3A] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#FBE9A8]"
+        >
+          Skip to main content
+        </a>
         <Script
           src="https://www.googletagmanager.com/gtm.js?id=GTM-5NFXTSM5"
           strategy="afterInteractive"

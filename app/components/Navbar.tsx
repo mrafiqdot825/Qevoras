@@ -113,6 +113,10 @@ export function Navbar() {
                 <img
                   src="/assets/images/navbar-logo.png"
                   alt="Qevoras Logo"
+                  width={40}
+                  height={40}
+                  decoding="async"
+                  fetchPriority="high"
                   className="w-full h-full object-contain drop-shadow-xs"
                 />
               </div>

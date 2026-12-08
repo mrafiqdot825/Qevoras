@@ -4,8 +4,18 @@
   <url>
     <loc>https://www.qevoras.com/</loc>
     <lastmod>2026-12-08</lastmod>
-    <changefreq>daily</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.qevoras.com/assets/images/qevoras-social-landscape.png</image:loc>
+      <image:title>Qevoras — Free 3D &amp; Vector QR Code Maker</image:title>
+      <image:caption>Craft scan-stopping, custom branded 3D and vector QR codes with infinite SVG export and 100% on-device privacy.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.qevoras.com/assets/images/qevoras-social-poster.png</image:loc>
+      <image:title>Qevoras Live Interactive QR Studio Showcase Poster</image:title>
+      <image:caption>Interactive web studio for creating custom rounded, dot, and square QR codes with curated editorial palettes.</image:caption>
+    </image:image>
     <image:image>
       <image:loc>https://www.qevoras.com/assets/images/play-store-feature-graphic.png</image:loc>
       <image:title>Qevoras — Artistic 3D and Vector QR Code Maker</image:title>
@@ -27,5 +37,11 @@
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.qevoras.com/llms.txt</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
 </urlset>

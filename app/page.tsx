@@ -16,6 +16,33 @@ const jsonLdSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebPage",
+      "@id": "https://www.qevoras.com/#webpage",
+      url: "https://www.qevoras.com/",
+      name: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+      description:
+        "Generate free, scan-tested 3D & vector QR codes with custom shapes, luxury eye styles, and infinite SVG export. 100% private, offline, zero redirects, zero expiry.",
+      inLanguage: "en-US",
+      datePublished: "2026-10-10",
+      dateModified: "2026-12-08",
+      isPartOf: {
+        "@id": "https://www.qevoras.com/#website",
+      },
+      about: {
+        "@id": "https://www.qevoras.com/#webapp",
+      },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: "https://www.qevoras.com/assets/images/qevoras-social-landscape.png",
+        width: 1200,
+        height: 630,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", ".h2-editorial", "#faq"],
+      },
+    },
+    {
       "@type": "WebApplication",
       "@id": "https://www.qevoras.com/#webapp",
       name: "Qevoras",
@@ -25,14 +52,28 @@ const jsonLdSchema = {
         "Qevoras Vector QR Generator",
       ],
       url: "https://www.qevoras.com/",
+      mainEntityOfPage: {
+        "@id": "https://www.qevoras.com/#webpage",
+      },
       applicationCategory: "DesignApplication",
       operatingSystem: "Web, Android, iOS, macOS, Windows, Linux",
       browserRequirements: "Requires JavaScript. Requires HTML5.",
       description:
         "Artistic 3D & Vector QR Code Maker with 100% on-device privacy. Generate scan-stopping QR codes with custom module shapes, luxury eye geometries, curated editorial palettes, and infinite vector SVG export.",
+      keywords:
+        "free QR code generator, vector QR code SVG, 3D QR code maker, offline QR generator, private QR code maker, static QR code, Wi-Fi QR, vCard QR, Google Drive QR",
       softwareVersion: "3.0",
+      datePublished: "2026-10-10",
+      dateModified: "2026-12-08",
       inLanguage: "en-US",
       isAccessibleForFree: true,
+      audience: {
+        "@type": "Audience",
+        audienceType: "Designers, Businesses, Developers, Marketers, Creators",
+      },
+      provider: {
+        "@id": "https://www.qevoras.com/#organization",
+      },
       offers: {
         "@type": "Offer",
         price: "0",
@@ -59,7 +100,7 @@ const jsonLdSchema = {
         "https://www.qevoras.com/screenshots/05-settings.png",
       ],
       image:
-        "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
+        "https://www.qevoras.com/assets/images/qevoras-social-landscape.png",
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: "4.9",
@@ -78,7 +119,19 @@ const jsonLdSchema = {
       "@id": "https://www.qevoras.com/#organization",
       name: "Qevoras",
       url: "https://www.qevoras.com/",
-      logo: "https://www.qevoras.com/assets/images/icon.png",
+      email: "mrafiqdot825@gmail.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.qevoras.com/assets/images/icon.png",
+        width: 512,
+        height: 512,
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "mrafiqdot825@gmail.com",
+        availableLanguage: ["English"],
+      },
       founder: {
         "@type": "Person",
         name: "Muhammad Rafiq",
@@ -230,7 +283,7 @@ export default function Home() {
       {/* 1. Sticky Navigation Bar */}
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* 2. Hero Section */}
         <HeroSection />
 

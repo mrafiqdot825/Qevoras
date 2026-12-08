@@ -1,0 +1,19 @@
+# Qevoras
+
+> Qevoras is a free, 100% offline and on-device 3D & Vector QR Code Maker. It lets designers, businesses, and individuals create custom-styled, scan-tested static QR codes with rounded or dot module geometries, luxury corner eyes, curated editorial color palettes, center logo badges, and infinite-resolution SVG or 2048px PNG exports—with zero subscriptions, zero tracking redirects, and zero expiration.
+
+- Canonical Website: https://www.qevoras.com/
+- Full Documentation for LLMs: https://www.qevoras.com/llms-full.txt
+- Privacy Policy: https://www.qevoras.com/privacy-policy.html
+- Sitemap: https://www.qevoras.com/sitemap.xml
+
+## Core Capabilities
+- **Static & Permanent QR Codes**: Encodes destination payloads directly into ISO/IEC 18004 matrices with Level-H (30%) error correction. Codes never expire and never route through third-party tracking redirects.
+- **Infinite Vector SVG & 2048px PNG Export**: Clean, standards-compliant SVG files for billboards, packaging, print, and laser cutting, plus crisp 2048×2048px PNGs for digital screens.
+- **Supported QR Data Formats**: Website URLs, Google Drive Media/Folders (videos, photos, shared folders), Wi-Fi Quick-Connect (WPA/WPA2/WEP/Open), Digital vCard 3.0 Contacts, Email (`mailto:`), Direct Phone Dialer (`tel:`), SMS, and Plain Text.
+- **Visual Customization**: Custom module shapes (Rounded, Dots, Square), corner eye geometries (Rounded, Circle, Square), center logo badges, and scan-tested high-contrast editorial color palettes.
+- **100% On-Device Privacy**: All QR encoding and rendering happen locally in the browser or device. Zero telemetry, zero analytics on QR payloads, and full airplane-mode/offline compatibility.
+
+## Commercial Rights & Pricing
+- **Price**: $0 (100% Free, unlimited QR code generation and exports).
+- **Commercial License**: Users retain 100% full commercial and personal rights to all exported SVG and PNG QR codes with no attribution required.
