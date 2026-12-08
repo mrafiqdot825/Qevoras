@@ -91,7 +91,7 @@ export function InteractiveStudio() {
   const currentPayload = useMemo(() => {
     switch (activeFormat) {
       case "url":
-        return urlInput.trim() || "https://qevoras.me";
+        return urlInput.trim() || "https://www.qevoras.com/";
       case "drive":
         return driveParsed.optimizedUrl || "https://drive.google.com";
       case "wifi":

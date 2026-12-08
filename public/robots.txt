@@ -50,4 +50,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://mrafiq.vercel.app/sitemap.xml
+Sitemap: https://www.qevoras.com/sitemap.xml

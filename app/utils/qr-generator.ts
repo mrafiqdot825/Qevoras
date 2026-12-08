@@ -21,13 +21,13 @@ interface EyeCoords {
 
 export function generateQRMatrix(text: string) {
   try {
-    const qr = QRCode.create(text || "https://mrafiq.vercel.app", {
+    const qr = QRCode.create(text || "https://www.qevoras.com/", {
       errorCorrectionLevel: "H",
     });
     return qr.modules;
   } catch (err) {
     console.error("QR creation error:", err);
-    const fallback = QRCode.create("https://mrafiq.vercel.app", {
+    const fallback = QRCode.create("https://www.qevoras.com/", {
       errorCorrectionLevel: "H",
     });
     return fallback.modules;

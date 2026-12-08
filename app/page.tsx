@@ -17,14 +17,14 @@ const jsonLdSchema = {
   "@graph": [
     {
       "@type": "WebApplication",
-      "@id": "https://mrafiq.vercel.app/qevoras#webapp",
+      "@id": "https://www.qevoras.com/#webapp",
       name: "Qevoras",
       alternateName: [
         "Qevoras — Artistic 3D & Vector QR Code Maker",
         "Qevoras Free QR Code Studio",
         "Qevoras Vector QR Generator",
       ],
-      url: "https://mrafiq.vercel.app/qevoras",
+      url: "https://www.qevoras.com/",
       applicationCategory: "DesignApplication",
       operatingSystem: "Web, Android, iOS, macOS, Windows, Linux",
       browserRequirements: "Requires JavaScript. Requires HTML5.",
@@ -52,14 +52,14 @@ const jsonLdSchema = {
         "Built-in Optical Camera Scanner & Hardware Lens Reader",
       ],
       screenshot: [
-        "https://mrafiq.vercel.app/screenshots/01-home.png",
-        "https://mrafiq.vercel.app/screenshots/02-studio.png",
-        "https://mrafiq.vercel.app/screenshots/03-customize.png",
-        "https://mrafiq.vercel.app/screenshots/04-explore.png",
-        "https://mrafiq.vercel.app/screenshots/05-settings.png",
+        "https://www.qevoras.com/screenshots/01-home.png",
+        "https://www.qevoras.com/screenshots/02-studio.png",
+        "https://www.qevoras.com/screenshots/03-customize.png",
+        "https://www.qevoras.com/screenshots/04-explore.png",
+        "https://www.qevoras.com/screenshots/05-settings.png",
       ],
       image:
-        "https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png",
+        "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: "4.9",
@@ -75,10 +75,10 @@ const jsonLdSchema = {
     },
     {
       "@type": "Organization",
-      "@id": "https://mrafiq.vercel.app/#organization",
+      "@id": "https://www.qevoras.com/#organization",
       name: "Qevoras",
-      url: "https://mrafiq.vercel.app/qevoras",
-      logo: "https://mrafiq.vercel.app/assets/images/icon.png",
+      url: "https://www.qevoras.com/",
+      logo: "https://www.qevoras.com/assets/images/icon.png",
       founder: {
         "@type": "Person",
         name: "Muhammad Rafiq",
@@ -91,19 +91,19 @@ const jsonLdSchema = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://mrafiq.vercel.app/qevoras#website",
-      url: "https://mrafiq.vercel.app/qevoras",
+      "@id": "https://www.qevoras.com/#website",
+      url: "https://www.qevoras.com/",
       name: "Qevoras",
       description:
         "Artistic 3D & Vector QR Code Maker with 100% On-Device Privacy.",
       inLanguage: "en-US",
       publisher: {
-        "@id": "https://mrafiq.vercel.app/#organization",
+        "@id": "https://www.qevoras.com/#organization",
       },
     },
     {
       "@type": "FAQPage",
-      "@id": "https://mrafiq.vercel.app/qevoras#faq",
+      "@id": "https://www.qevoras.com/#faq",
       mainEntity: [
         {
           "@type": "Question",
@@ -165,7 +165,7 @@ const jsonLdSchema = {
     },
     {
       "@type": "HowTo",
-      "@id": "https://mrafiq.vercel.app/qevoras#howto",
+      "@id": "https://www.qevoras.com/#howto",
       name: "How to Create a Custom Vector QR Code with Qevoras",
       description:
         "Step-by-step guide to generating, styling, and exporting a custom branded QR code with vector SVG format for free.",
@@ -199,19 +199,19 @@ const jsonLdSchema = {
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://mrafiq.vercel.app/qevoras#breadcrumbs",
+      "@id": "https://www.qevoras.com/#breadcrumbs",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://mrafiq.vercel.app/",
+          item: "https://www.qevoras.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Qevoras Studio",
-          item: "https://mrafiq.vercel.app/qevoras",
+          item: "https://www.qevoras.com/#studio",
         },
       ],
     },

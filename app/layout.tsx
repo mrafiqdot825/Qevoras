@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mrafiq.vercel.app"),
+  metadataBase: new URL("https://www.qevoras.com"),
   title: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
   description:
     "Generate free, scan-tested 3D & vector QR codes with custom shapes, luxury eye styles, and infinite SVG export. 100% private, offline, zero redirects, zero expiry.",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   applicationName: "Qevoras",
   category: "Design & Developer Tools",
   alternates: {
-    canonical: "https://mrafiq.vercel.app/qevoras",
+    canonical: "https://www.qevoras.com/",
   },
   robots: {
     index: true,
@@ -83,7 +83,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://mrafiq.vercel.app/qevoras",
+    url: "https://www.qevoras.com/",
     siteName: "Qevoras",
     locale: "en_US",
     title: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
@@ -91,7 +91,9 @@ export const metadata: Metadata = {
       "Craft scan-stopping, custom branded QR codes with live interactive preview, custom shapes, luxury palettes, and infinite vector SVG export. 100% private & offline.",
     images: [
       {
-        url: "https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png",
+        url: "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
+        secureUrl:
+          "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
         width: 1024,
         height: 500,
         alt: "Qevoras — Artistic 3D & Vector QR Code Maker Showcase",
@@ -108,7 +110,7 @@ export const metadata: Metadata = {
       "Craft scan-stopping, on-brand QR codes with vector SVG export and 100% on-device privacy. Zero tracking redirects, zero expiry.",
     images: [
       {
-        url: "https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png",
+        url: "https://www.qevoras.com/assets/images/play-store-feature-graphic.png",
         alt: "Qevoras — Artistic 3D & Vector QR Code Maker",
       },
     ],

@@ -173,7 +173,7 @@ npm run start
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://mrafiq.vercel.app/qevoras" />
+<meta property="og:url" content="https://www.qevoras.com/" />
 <meta property="og:title" content="Qevoras — Artistic 3D & Vector QR Code Maker" />
 <meta
   property="og:description"
@@ -181,7 +181,7 @@ npm run start
 />
 <meta
   property="og:image"
-  content="https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png"
+  content="https://www.qevoras.com/assets/images/play-store-feature-graphic.png"
 />
 
 <!-- Twitter -->
@@ -193,7 +193,7 @@ npm run start
 />
 <meta
   property="twitter:image"
-  content="https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png"
+  content="https://www.qevoras.com/assets/images/play-store-feature-graphic.png"
 />
 ```
 

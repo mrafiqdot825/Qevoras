@@ -2,7 +2,7 @@
   "name": "Qevoras — Artistic 3D & Vector QR Code Maker",
   "short_name": "Qevoras",
   "description": "Craft scan-stopping, custom branded QR codes with live interactive preview, custom shapes, luxury palettes, and infinite vector SVG export. 100% private & offline.",
-  "start_url": "/qevoras",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#FBEDE6",
   "theme_color": "#FBEDE6",
