@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { TEMPLATES_DATA, TEMPLATE_CATEGORIES } from "../data/templates";

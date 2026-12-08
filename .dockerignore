@@ -1,4 +1,4 @@
-.react-router
-build
+.next
+out
 node_modules
 README.md

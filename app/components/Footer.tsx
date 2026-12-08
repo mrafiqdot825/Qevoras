@@ -1,10 +1,25 @@
+"use client";
+
 import { Globe, Mail, ArrowUp } from "lucide-react";
 import { GithubIcon } from "./icons";
 import { Button } from "./ui/Button";
+import { GlassTransitionLink } from "./GlassTransitionLink";
+import {
+  getEventImpactOrigin,
+  useGlassTransition,
+} from "./GlassTransitionProvider";
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const { triggerTransition } = useGlassTransition();
+
+  const scrollToTop = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const { origin, isKeyboard } = getEventImpactOrigin(e);
+    triggerTransition({
+      href: "#",
+      label: "Top of page",
+      origin,
+      isKeyboard,
+    });
   };
 
   return (
@@ -50,44 +65,44 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <a
+                <GlassTransitionLink
                   href="#studio"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Interactive Studio
-                </a>
+                </GlassTransitionLink>
               </li>
               <li>
-                <a
+                <GlassTransitionLink
                   href="#customization"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Custom Shapes & Eyes
-                </a>
+                </GlassTransitionLink>
               </li>
               <li>
-                <a
+                <GlassTransitionLink
                   href="#templates"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Designer Templates
-                </a>
+                </GlassTransitionLink>
               </li>
               <li>
-                <a
+                <GlassTransitionLink
                   href="#vector-quality"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Vector SVG Export
-                </a>
+                </GlassTransitionLink>
               </li>
               <li>
-                <a
+                <GlassTransitionLink
                   href="#download"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Download Android APK
-                </a>
+                </GlassTransitionLink>
               </li>
             </ul>
           </div>
@@ -109,21 +124,21 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a
+                <GlassTransitionLink
                   href="#privacy"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   Offline Guarantee
-                </a>
+                </GlassTransitionLink>
               </li>
 
               <li>
-                <a
+                <GlassTransitionLink
                   href="#faq"
                   className="hover:text-[var(--plum)] transition-colors"
                 >
                   FAQ & Commercial Rights
-                </a>
+                </GlassTransitionLink>
               </li>
             </ul>
           </div>

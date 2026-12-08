@@ -1,4 +1,5 @@
 import { ChevronRight, Sparkles } from "lucide-react";
+import { GlassTransitionLink } from "./GlassTransitionLink";
 import {
   BotanicalBranch,
   LeafSpray,
@@ -85,9 +86,10 @@ export function DataFormatsGrid() {
         {/* 2x2 Feature Pastel Tiles Grid (matching Morrow reference screens) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
           {tiles.map((tile) => (
-            <a
+            <GlassTransitionLink
               key={tile.id}
               href={tile.hash}
+              transitionLabel={tile.title}
               className={`group relative ${tile.bgColor} rounded-none p-7 sm:p-9 flex flex-col justify-between overflow-hidden shadow-[0_8px_24px_rgba(74,15,58,0.06)] hover:shadow-[0_16px_36px_rgba(74,15,58,0.12)] transition-all duration-300 hover:-translate-y-1.5`}
             >
               {/* Copy */}
@@ -114,14 +116,15 @@ export function DataFormatsGrid() {
                   {tile.illustration}
                 </div>
               </div>
-            </a>
+            </GlassTransitionLink>
           ))}
         </div>
 
         {/* Featured: Google Drive Cloud Media & Folders Card */}
         <div className="max-w-5xl mx-auto mt-8">
-          <a
+          <GlassTransitionLink
             href="#studio"
+            transitionLabel="Google Drive Studio"
             className="group block bg-gradient-to-r from-[var(--bg-surface)] via-white to-[var(--butter-light)]/50 rounded-none p-6 sm:p-7 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)] hover:shadow-[0_16px_36px_rgba(74,15,58,0.10)] transition-all duration-300 hover:-translate-y-0.5"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
@@ -148,13 +151,14 @@ export function DataFormatsGrid() {
                 <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
-          </a>
+          </GlassTransitionLink>
         </div>
 
         {/* Morrow Signature "Not sure where to start?" Row Card */}
         <div className="max-w-5xl mx-auto mt-8">
-          <a
+          <GlassTransitionLink
             href="#templates"
+            transitionLabel="Templates Gallery"
             className="group block bg-[var(--bg-surface)] rounded-none p-5 sm:p-6 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)] hover:shadow-[0_14px_32px_rgba(74,15,58,0.08)] transition-all duration-300 hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between gap-4">
@@ -179,7 +183,7 @@ export function DataFormatsGrid() {
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-0.5" />
               </div>
             </div>
-          </a>
+          </GlassTransitionLink>
         </div>
       </div>
     </section>

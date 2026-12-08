@@ -1,4 +1,7 @@
+"use client";
+
 import React, { forwardRef } from "react";
+import { GlassTransitionLink } from "../GlassTransitionLink";
 
 export type ButtonVariant =
   | "primary"
@@ -22,6 +25,7 @@ export interface ButtonProps
   glow?: boolean;
   shimmer?: boolean;
   fullWidth?: boolean;
+  glassTransition?: boolean;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
@@ -65,6 +69,7 @@ export const Button = forwardRef<
       glow = false,
       shimmer = false,
       fullWidth = false,
+      glassTransition = true,
       className = "",
       children,
       disabled,
@@ -106,6 +111,25 @@ export const Button = forwardRef<
     );
 
     if (href) {
+      const isInternalTransition =
+        glassTransition &&
+        target !== "_blank" &&
+        (href.startsWith("#") || href.startsWith("/"));
+
+      if (isInternalTransition) {
+        return (
+          <GlassTransitionLink
+            href={href}
+            target={target}
+            rel={rel}
+            className={combinedClasses}
+            {...(props as any)}
+          >
+            {content}
+          </GlassTransitionLink>
+        );
+      }
+
       return (
         <a
           ref={ref as React.Ref<HTMLAnchorElement>}

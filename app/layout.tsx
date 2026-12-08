@@ -1,0 +1,138 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Newsreader } from "next/font/google";
+import { GlassTransitionProvider } from "./components/GlassTransitionProvider";
+import { FlashlightProvider } from "./components/FlashlightProvider";
+import { PondRippleOverlay } from "./components/PondRippleOverlay";
+import "./globals.css";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#FBEDE6",
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://mrafiq.vercel.app"),
+  title: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+  description:
+    "Generate free, scan-tested 3D & vector QR codes with custom shapes, luxury eye styles, and infinite SVG export. 100% private, offline, zero redirects, zero expiry.",
+  keywords: [
+    "free QR code generator",
+    "vector QR code SVG",
+    "custom QR code maker",
+    "3D QR codes",
+    "offline QR generator",
+    "private QR code maker",
+    "Wi-Fi QR code generator",
+    "vCard QR code",
+    "SVG QR code export",
+    "Qevoras",
+    "scan QR code online",
+    "no subscription QR generator",
+    "static QR code maker",
+    "print ready QR code",
+  ],
+  authors: [{ name: "Muhammad Rafiq", url: "https://mrafiq.vercel.app/" }],
+  creator: "Muhammad Rafiq",
+  publisher: "Qevoras",
+  applicationName: "Qevoras",
+  category: "Design & Developer Tools",
+  alternates: {
+    canonical: "https://mrafiq.vercel.app/qevoras",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: [{ url: "/assets/images/icon.png", type: "image/png" }],
+    apple: [{ url: "/assets/images/icon.png" }],
+  },
+  manifest: "/site.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Qevoras",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  openGraph: {
+    type: "website",
+    url: "https://mrafiq.vercel.app/qevoras",
+    siteName: "Qevoras",
+    locale: "en_US",
+    title: "Qevoras — Free 3D & Vector QR Code Maker (100% Offline & Private)",
+    description:
+      "Craft scan-stopping, custom branded QR codes with live interactive preview, custom shapes, luxury palettes, and infinite vector SVG export. 100% private & offline.",
+    images: [
+      {
+        url: "https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png",
+        width: 1024,
+        height: 500,
+        alt: "Qevoras — Artistic 3D & Vector QR Code Maker Showcase",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@mrafiqdot825",
+    creator: "@mrafiqdot825",
+    title: "Qevoras — Free 3D & Vector QR Code Maker",
+    description:
+      "Craft scan-stopping, on-brand QR codes with vector SVG export and 100% on-device privacy. Zero tracking redirects, zero expiry.",
+    images: [
+      {
+        url: "https://mrafiq.vercel.app/assets/images/play-store-feature-graphic.png",
+        alt: "Qevoras — Artistic 3D & Vector QR Code Maker",
+      },
+    ],
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`scroll-smooth ${dmSans.variable} ${newsreader.variable}`}
+    >
+      <body className="min-h-screen bg-[#FBEDE6] text-[#1A1416] antialiased selection:bg-[#4A0F3A] selection:text-white">
+        <GlassTransitionProvider>
+          <FlashlightProvider>
+            {children}
+            <PondRippleOverlay />
+          </FlashlightProvider>
+        </GlassTransitionProvider>
+      </body>
+    </html>
+  );
+}

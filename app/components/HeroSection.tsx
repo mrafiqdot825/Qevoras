@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useMemo } from "react";
 import { ArrowDown, CheckCircle2 } from "lucide-react";
 import { THEME_PRESETS } from "../data/theme-presets";

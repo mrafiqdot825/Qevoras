@@ -1,10 +1,28 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { Menu, X, Home, Compass, Layers, Smartphone } from "lucide-react";
+import {
+  Menu,
+  X,
+  Home,
+  Compass,
+  Layers,
+  Smartphone,
+  Flashlight,
+  FlashlightOff,
+} from "lucide-react";
+import {
+  getEventImpactOrigin,
+  useGlassTransition,
+} from "./GlassTransitionProvider";
+import { useFlashlight } from "./FlashlightProvider";
 
 export function Navbar() {
   const [activeTab, setActiveTab] = useState("Overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { triggerTransition } = useGlassTransition();
+  const { isActive: isFlashlightOn, toggle: toggleFlashlight } = useFlashlight();
 
   const navLinks = [
     { label: "Overview", href: "#" },
@@ -30,24 +48,22 @@ export function Navbar() {
     href: string,
     label: string,
   ) => {
-    e.preventDefault();
-    setActiveTab(label);
-    if (mobileMenuOpen) setMobileMenuOpen(false);
-
-    if (href === "#" || href === "") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (window.location.hash) {
-        window.history.pushState(null, "", window.location.pathname);
-      }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
     }
 
-    const targetId = href.replace(/^#/, "");
-    const targetElement = document.getElementById(targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.pushState(null, "", href);
-    }
+    e.preventDefault();
+    const { origin, isKeyboard } = getEventImpactOrigin(e);
+    triggerTransition({
+      href,
+      label,
+      origin,
+      isKeyboard,
+      onNavigate: () => {
+        setActiveTab(label);
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+      },
+    });
   };
 
   useEffect(() => {
@@ -83,7 +99,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none">
+      <header className="fixed top-0 left-0 right-0 z-[80] pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none">
         <div className="max-w-6xl mx-auto pointer-events-auto">
           {/* Morrow Translucent Editorial Floating Capsule */}
           <div className="editorial-glass-nav rounded-none px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between transition-all duration-300">
@@ -132,8 +148,42 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* 3. Right: Action Button (Download App) */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* 3. Right: Flashlight Toggle & Action Button (Download App) */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              {/* Accessible Flashlight Mode Toggle */}
+              <button
+                type="button"
+                onClick={toggleFlashlight}
+                aria-pressed={isFlashlightOn}
+                aria-label={
+                  isFlashlightOn
+                    ? "Exit flashlight mode"
+                    : "Enter flashlight mode"
+                }
+                title={
+                  isFlashlightOn
+                    ? "Exit Flashlight Mode (Esc)"
+                    : "Explore in Flashlight Mode"
+                }
+                className={`rounded-none h-9 sm:h-10 px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold border transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plum)] ${
+                  isFlashlightOn
+                    ? "bg-[var(--ink)] text-[var(--butter)] border-[var(--ink)] shadow-[0_4px_14px_rgba(26,20,22,0.3)]"
+                    : "bg-white/85 hover:bg-[var(--bg-surface)] text-[var(--ink)] border-[var(--border-subtle)] shadow-xs"
+                }`}
+              >
+                {isFlashlightOn ? (
+                  <FlashlightOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Flashlight
+                    className="w-4 h-4 shrink-0 text-[var(--plum)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="hidden md:inline whitespace-nowrap">
+                  {isFlashlightOn ? "Lights On" : "Flashlight"}
+                </span>
+              </button>
+
               {/* Primary Download App Plum Pill Button */}
               <a
                 href="#download"
@@ -200,7 +250,7 @@ export function Navbar() {
       {/* Floating Bottom Tab Bar on Mobile */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-sm bg-white/90 backdrop-blur-xl rounded-none px-3 py-2 border border-[var(--border-subtle)] shadow-[0_10px_30px_rgba(74,15,58,0.12)] flex items-center justify-around"
+        className="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[80] w-[calc(100%-24px)] max-w-sm bg-white/90 backdrop-blur-xl rounded-none px-3 py-2 border border-[var(--border-subtle)] shadow-[0_10px_30px_rgba(74,15,58,0.12)] flex items-center justify-around"
       >
         <a
           href="#"
