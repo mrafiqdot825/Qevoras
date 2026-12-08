@@ -25,13 +25,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "QEVORA Technologies — Evolving Intelligence. Engineering the Future.",
-    template: "%s | QEVORA Technologies",
+    default: "QEVORAS Technologies — Evolving Intelligence. Engineering the Future.",
+    template: "%s | QEVORAS Technologies",
   },
   description:
-    "QEVORA Technologies is an independent global technology company specializing in software engineering, artificial intelligence, mobile applications, SaaS development, and intelligent automation.",
+    "QEVORAS Technologies is an independent global technology company specializing in software engineering, artificial intelligence, mobile applications, SaaS development, and intelligent automation.",
   openGraph: {
-    title: "QEVORA Technologies — Evolving Intelligence. Engineering the Future.",
+    title: "QEVORAS Technologies — Evolving Intelligence. Engineering the Future.",
     description:
       "Software engineering, artificial intelligence, mobile applications, SaaS development, and intelligent automation.",
     images: [
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
         url: "/brand/qevora-banner.jpg",
         width: 1024,
         height: 682,
-        alt: "QEVORA Technologies — Evolving Intelligence. Engineering the Future.",
+        alt: "QEVORAS Technologies — Evolving Intelligence. Engineering the Future.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QEVORA Technologies — Evolving Intelligence. Engineering the Future.",
+    title: "QEVORAS Technologies — Evolving Intelligence. Engineering the Future.",
     description:
       "Software engineering, artificial intelligence, mobile applications, SaaS development, and intelligent automation.",
     images: ["/brand/qevora-banner.jpg"],

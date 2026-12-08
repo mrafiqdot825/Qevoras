@@ -10,7 +10,7 @@ import { TEAM_MEMBERS } from "@/lib/data";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Discover QEVORA Technologies — our mission, vision, core values, engineering philosophy, and leadership team.",
+    "Discover QEVORAS Technologies — our mission, vision, core values, engineering philosophy, and leadership team.",
 };
 
 const CORE_VALUES = [
@@ -71,14 +71,14 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A879FF]">
-                About QEVORA Technologies
+                About QEVORAS Technologies
               </span>
               <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
                 Technology With Purpose.{" "}
                 <span className="text-gradient-accent">Innovation Without Limits.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#A5A5B5] sm:text-lg">
-                QEVORA Technologies is an independent global technology partner founded to bridge
+                QEVORAS Technologies is an independent global technology partner founded to bridge
                 the gap between visionary business strategy and world-class software &amp; AI
                 engineering.
               </p>
@@ -187,7 +187,7 @@ export default function AboutPage() {
                 pragmatic, milestone-driven execution.
               </p>
               <div className="mt-8">
-                <Link href="/services" className="btn-secondary rounded-xl px-6 py-3.5 text-sm">
+                <Link href="/services" className="btn-secondary rounded-none px-6 py-3.5 text-sm">
                   <span>Explore Our Capabilities</span>
                   <Icon name="arrowRight" size={16} />
                 </Link>
@@ -285,7 +285,7 @@ export default function AboutPage() {
             </div>
             <Link
               href="/contact"
-              className="btn-secondary shrink-0 rounded-xl px-5 py-2.5 text-sm"
+              className="btn-secondary shrink-0 rounded-none px-5 py-2.5 text-sm"
             >
               Request Security Brief
             </Link>

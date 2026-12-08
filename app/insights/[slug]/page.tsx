@@ -65,7 +65,7 @@ export default async function InsightArticlePage({
             </span>
             <div>
               <p className="text-sm font-medium text-white">{post.author.name}</p>
-              <p className="text-xs text-[#6E6E82]">{post.author.role} · QEVORA Technologies</p>
+              <p className="text-xs text-[#6E6E82]">{post.author.role} · QEVORAS Technologies</p>
             </div>
           </div>
 

@@ -51,14 +51,14 @@ export default function HomePage() {
               <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
                 <Link
                   href="/contact"
-                  className="btn-primary rounded-xl px-7 py-4 text-[15px]"
+                  className="btn-primary rounded-none px-7 py-4 text-[15px]"
                 >
                   <span>Let&apos;s Build Together</span>
                   <Icon name="arrowRight" size={18} />
                 </Link>
                 <Link
                   href="/services"
-                  className="btn-secondary rounded-xl px-7 py-4 text-[15px]"
+                  className="btn-secondary rounded-none px-7 py-4 text-[15px]"
                 >
                   <span>Explore Our Services</span>
                 </Link>
@@ -164,10 +164,10 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SECTION 4: WHY QEVORA ("Why Businesses Choose QEVORA.")
+          SECTION 4: WHY QEVORAS ("Why Businesses Choose QEVORAS.")
       ===================================================================== */}
       <section
-        id="why-qevora"
+        id="why-qevoras"
         className="relative py-24 lg:py-32 border-t border-white/[0.06] bg-[#101020]/35"
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -175,10 +175,10 @@ export default function HomePage() {
             {/* Sticky Editorial Left Column */}
             <Reveal className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A879FF]">
-                The QEVORA Standard
+                The QEVORAS Standard
               </span>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:leading-[1.12]">
-                Why Businesses Choose QEVORA.
+                Why Businesses Choose QEVORAS.
               </h2>
               <p className="mt-5 text-[15px] leading-relaxed text-[#A5A5B5]">
                 We don&apos;t ship disposable prototypes. We partner with ambitious leaders to

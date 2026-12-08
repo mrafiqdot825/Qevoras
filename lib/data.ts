@@ -274,7 +274,7 @@ export const PROJECTS: ProjectItem[] = [
     shortDescription:
       "An intelligent career platform combining semantic skill mapping, AI resume diagnostics, and adaptive interview coaching.",
     fullDescription:
-      "JobPsych reimagines career progression through applied artificial intelligence. Engineered by QEVORA from core data models to real-time inference interfaces, the platform analyzes candidate profiles against live market demand, pinpoints skill gaps, and delivers personalized preparation paths.",
+      "JobPsych reimagines career progression through applied artificial intelligence. Engineered by QEVORAS from core data models to real-time inference interfaces, the platform analyzes candidate profiles against live market demand, pinpoints skill gaps, and delivers personalized preparation paths.",
     tags: ["Next.js", "AI Agents", "RAG", "PostgreSQL", "TypeScript"],
     client: "JobPsych Labs",
     timeline: "14 Weeks",
@@ -551,7 +551,7 @@ export const INSIGHTS: InsightPost[] = [
         heading: "Beyond Demo-Grade Retrieval",
         body: [
           "Most Retrieval-Augmented Generation prototypes look impressive on ten clean PDFs and collapse the moment they encounter real enterprise knowledge bases—tables, nested clauses, acronyms, and conflicting document versions.",
-          "At QEVORA Technologies, we treat RAG as an information retrieval engineering discipline first and a prompting problem second. Precision starts long before a token reaches an LLM.",
+          "At QEVORAS Technologies, we treat RAG as an information retrieval engineering discipline first and a prompting problem second. Precision starts long before a token reaches an LLM.",
         ],
       },
       {
@@ -662,7 +662,7 @@ export const TEAM_MEMBERS = [
     role: "Founder & Chief Executive Officer",
     initials: "ZQ",
     focus: "Product Strategy & Global Partnerships",
-    bio: "Leads QEVORA's vision, enterprise partnerships, and technical direction across international markets.",
+    bio: "Leads QEVORAS's vision, enterprise partnerships, and technical direction across international markets.",
   },
   {
     name: "Elena Vance",
@@ -683,6 +683,6 @@ export const TEAM_MEMBERS = [
     role: "Head of Product Design",
     initials: "ST",
     focus: "Design Systems & Interactive UX",
-    bio: "Shapes QEVORA's visual precision, human-centered product flows, and enterprise design systems.",
+    bio: "Shapes QEVORAS's visual precision, human-centered product flows, and enterprise design systems.",
   },
 ];

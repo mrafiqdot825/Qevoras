@@ -35,10 +35,10 @@ export function PortfolioGrid() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveCategory(category)}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all cursor-pointer ${
+              className={`rounded-none px-4 py-2 text-sm font-medium transition-all cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#762BFF] to-[#267BFF] text-white shadow-[0_8px_24px_-8px_rgba(118,43,255,0.65)]"
-                  : "border border-white/[0.09] bg-[#101020]/70 text-[#A5A5B5] hover:border-[#762BFF]/45 hover:text-white"
+                  ? "border border-white/20 bg-gradient-to-r from-[#762BFF] to-[#267BFF] text-white shadow-[0_8px_24px_-8px_rgba(118,43,255,0.65)]"
+                  : "border border-white/[0.12] bg-[#101020]/70 text-[#A5A5B5] hover:border-[#762BFF]/45 hover:text-white"
               }`}
             >
               {category}

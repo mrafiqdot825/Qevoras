@@ -9,7 +9,7 @@ import { SERVICES } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Explore QEVORA Technologies' full-spectrum services: Custom Software Development, AI & AI Agents, Web & Mobile Apps, SaaS Engineering, and Workflow Automation.",
+    "Explore QEVORAS Technologies' full-spectrum services: Custom Software Development, AI & AI Agents, Web & Mobile Apps, SaaS Engineering, and Workflow Automation.",
 };
 
 export default function ServicesPage() {
@@ -42,7 +42,7 @@ export default function ServicesPage() {
               <a
                 key={service.id}
                 href={`#${service.id}`}
-                className="rounded-xl border border-white/[0.09] bg-[#101020]/80 px-4 py-2 text-xs font-medium text-[#A5A5B5] transition-all hover:border-[#762BFF]/50 hover:text-white"
+                className="rounded-none border border-white/[0.12] bg-[#101020]/80 px-4 py-2 text-xs font-medium text-[#A5A5B5] transition-all hover:border-[#762BFF]/50 hover:text-white"
               >
                 <span className="mr-2 font-mono text-[#762BFF]">{service.number}</span>
                 {service.title}
@@ -106,7 +106,7 @@ export default function ServicesPage() {
                     <div className="mt-8">
                       <Link
                         href={`/contact?service=${encodeURIComponent(service.title)}`}
-                        className="btn-primary rounded-xl px-6 py-3 text-sm"
+                        className="btn-primary rounded-none px-6 py-3 text-sm"
                       >
                         <span>Discuss {service.title.split(" ")[0]} Project</span>
                         <Icon name="arrowRight" size={16} />

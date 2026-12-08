@@ -50,11 +50,11 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
-        {/* Left: QEVORA Brand */}
+        {/* Left: QEVORAS Brand */}
         <Link
           href="/"
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#762BFF] rounded-lg"
-          aria-label="QEVORA Technologies Home"
+          aria-label="QEVORAS Technologies Home"
         >
           <QevoraLogo priority size="md" />
         </Link>
@@ -86,7 +86,7 @@ export function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/contact"
-            className="btn-primary rounded-lg px-5 py-2.5 text-[14px] tracking-wide"
+            className="btn-primary rounded-none px-5 py-2.5 text-[14px] tracking-wide"
           >
             <span>Let&apos;s Talk</span>
             <Icon name="arrowRight" size={16} />
@@ -99,7 +99,7 @@ export function Navbar() {
           onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
-          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white transition-colors hover:border-[#762BFF]/50"
+          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-none border border-white/15 bg-white/[0.04] text-white transition-colors hover:border-[#762BFF]/50"
         >
           <Icon name={mobileOpen ? "close" : "menu"} size={20} />
         </button>
@@ -137,7 +137,7 @@ export function Navbar() {
           <div className="mt-6 pt-6 border-t border-white/[0.08]">
             <Link
               href="/contact"
-              className="btn-primary w-full rounded-xl px-5 py-3.5 text-[15px]"
+              className="btn-primary w-full rounded-none px-5 py-3.5 text-[15px]"
             >
               <span>Let&apos;s Talk</span>
               <Icon name="arrowRight" size={16} />

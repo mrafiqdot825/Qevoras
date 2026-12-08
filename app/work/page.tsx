@@ -6,7 +6,7 @@ import { FinalCTA } from "@/components/FinalCTA";
 export const metadata: Metadata = {
   title: "Our Work",
   description:
-    "Explore QEVORA Technologies' portfolio of AI platforms, SaaS applications, mobile products, and FinTech solutions including JobPsych, QRLab, HisaabKitab, and Readora AI.",
+    "Explore QEVORAS Technologies' portfolio of AI platforms, SaaS applications, mobile products, and FinTech solutions including JobPsych, QRLab, HisaabKitab, and Readora AI.",
 };
 
 export default function WorkPage() {
@@ -29,7 +29,7 @@ export default function WorkPage() {
             </h1>
             <p className="mt-6 text-base leading-relaxed text-[#A5A5B5] sm:text-lg">
               A closer look at the intelligent platforms, mobile experiences, and scalable SaaS
-              products engineered by QEVORA Technologies.
+              products engineered by QEVORAS Technologies.
             </p>
           </div>
         </div>

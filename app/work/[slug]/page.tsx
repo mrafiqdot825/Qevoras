@@ -173,7 +173,7 @@ export default async function ProjectDetailPage({
                   </div>
                   <Link
                     href={`/work/${nextProject.slug}`}
-                    className="btn-secondary rounded-xl px-5 py-2.5 text-sm"
+                    className="btn-secondary rounded-none px-5 py-2.5 text-sm"
                   >
                     <span>Explore</span>
                     <Icon name="arrowRight" size={15} />

@@ -9,7 +9,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Our Approach", href: "/#approach" },
-      { label: "Why QEVORA", href: "/#why-qevora" },
+      { label: "Why QEVORAS", href: "/#why-qevoras" },
       { label: "Leadership", href: "/about#team" },
     ],
   },
@@ -44,7 +44,7 @@ const FOOTER_COLUMNS = [
     heading: "Contact",
     links: [
       { label: "Start a Project", href: "/contact" },
-      { label: "hello@qevora.com", href: "mailto:hello@qevora.com" },
+      { label: "info@qevoras.com", href: "mailto:info@qevoras.com" },
       { label: "Global Delivery", href: "/contact" },
       { label: "Book Discovery Call", href: "/contact" },
     ],
@@ -87,11 +87,11 @@ export function Footer() {
             {/* Business Email */}
             <div className="pt-1">
               <a
-                href="mailto:hello@qevora.com"
+                href="mailto:info@qevoras.com"
                 className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-[#A879FF]"
               >
                 <Icon name="mail" size={16} className="text-[#762BFF]" />
-                <span>hello@qevora.com</span>
+                <span>info@qevoras.com</span>
               </a>
             </div>
 
@@ -148,7 +148,7 @@ export function Footer() {
         {/* Bottom Legal Bar */}
         <div className="mt-16 flex flex-col gap-4 border-t border-white/[0.07] pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] text-[#6E6E82]">
-            &copy; 2026 QEVORA Technologies. All rights reserved.
+            &copy; 2026 QEVORAS Technologies. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#6E6E82]">
             <Link href="/about#governance" className="transition-colors hover:text-[#A5A5B5]">

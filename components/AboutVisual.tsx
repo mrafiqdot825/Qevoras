@@ -46,7 +46,7 @@ export function AboutVisual() {
           <div className="flex items-center gap-2.5">
             <span className="h-2 w-2 rounded-full bg-[#762BFF]" />
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A5A5B5]">
-              QEVORA Architecture Stack
+              QEVORAS Architecture Stack
             </span>
           </div>
           <span className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-[#C8ADFF]">

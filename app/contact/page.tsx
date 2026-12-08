@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Partner with QEVORA Technologies. Share your project requirements for AI solutions, custom software, SaaS platforms, or mobile apps.",
+    "Partner with QEVORAS Technologies. Share your project requirements for AI solutions, custom software, SaaS platforms, or mobile apps.",
 };
 
 export default function ContactPage() {
@@ -23,7 +23,7 @@ export default function ContactPage() {
             {/* Left: Direct Contact Info & What Happens Next */}
             <div className="lg:col-span-5">
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A879FF]">
-                Contact QEVORA
+                Contact QEVORAS
               </span>
               <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:leading-[1.08]">
                 Let&apos;s Engineer{" "}
@@ -45,10 +45,10 @@ export default function ContactPage() {
                       Direct Inquiries
                     </p>
                     <a
-                      href="mailto:hello@qevora.com"
+                      href="mailto:info@qevoras.com"
                       className="mt-1 block text-sm font-semibold text-white hover:text-[#C8ADFF]"
                     >
-                      hello@qevora.com
+                      info@qevoras.com
                     </a>
                   </div>
                 </div>

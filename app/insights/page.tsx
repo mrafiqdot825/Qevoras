@@ -6,7 +6,7 @@ import { FinalCTA } from "@/components/FinalCTA";
 export const metadata: Metadata = {
   title: "Insights & Engineering Blog",
   description:
-    "Technical essays, AI architecture blueprints, and product engineering perspectives from QEVORA Technologies.",
+    "Technical essays, AI architecture blueprints, and product engineering perspectives from QEVORAS Technologies.",
 };
 
 export default function InsightsPage() {

@@ -89,7 +89,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={handleReset}
-          className="btn-secondary mt-8 rounded-xl px-6 py-3 text-sm cursor-pointer"
+          className="btn-secondary mt-8 rounded-none px-6 py-3 text-sm cursor-pointer"
         >
           Submit Another Inquiry
         </button>
@@ -189,10 +189,10 @@ export function ContactForm() {
                 key={tier}
                 type="button"
                 onClick={() => setBudget(tier)}
-                className={`rounded-xl px-3 py-2.5 font-mono text-xs transition-all cursor-pointer ${
+                className={`rounded-none px-3 py-2.5 font-mono text-xs transition-all cursor-pointer ${
                   active
                     ? "border border-[#762BFF] bg-[#762BFF]/20 text-white shadow-[0_0_20px_-6px_rgba(118,43,255,0.6)]"
-                    : "border border-white/[0.09] bg-[#0B0B16] text-[#A5A5B5] hover:border-white/20 hover:text-white"
+                    : "border border-white/[0.12] bg-[#0B0B16] text-[#A5A5B5] hover:border-white/25 hover:text-white"
                 }`}
               >
                 {tier}
@@ -225,7 +225,7 @@ export function ContactForm() {
         </p>
         <button
           type="submit"
-          className="btn-primary rounded-xl px-7 py-3.5 text-sm cursor-pointer"
+          className="btn-primary rounded-none px-7 py-3.5 text-sm cursor-pointer"
         >
           <span>Send Project Brief</span>
           <Icon name="arrowRight" size={16} />

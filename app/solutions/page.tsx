@@ -9,7 +9,7 @@ import { SOLUTIONS } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Business-focused technology solutions by QEVORA Technologies: AI-Powered Business Solutions, Digital Transformation, Enterprise Software, Intelligent Automation, and SaaS Product Development.",
+    "Business-focused technology solutions by QEVORAS Technologies: AI-Powered Business Solutions, Digital Transformation, Enterprise Software, Intelligent Automation, and SaaS Product Development.",
 };
 
 export default function SolutionsPage() {
@@ -71,7 +71,7 @@ export default function SolutionsPage() {
                       </div>
                       <div className="rounded-2xl border border-[#762BFF]/25 bg-[#762BFF]/[0.06] p-5">
                         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C8ADFF]">
-                          QEVORA Approach
+                          QEVORAS Approach
                         </p>
                         <p className="mt-2 text-sm leading-relaxed text-white/90">
                           {sol.approach}
@@ -115,7 +115,7 @@ export default function SolutionsPage() {
                       <div className="mt-6">
                         <Link
                           href={`/contact?service=${encodeURIComponent(sol.title)}`}
-                          className="btn-secondary w-full rounded-xl px-5 py-3 text-sm"
+                          className="btn-secondary w-full rounded-none px-5 py-3 text-sm"
                         >
                           <span>Architect This Solution</span>
                           <Icon name="arrowRight" size={16} />

@@ -122,10 +122,11 @@ h4 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  border-radius: 0;
   background: linear-gradient(135deg, #762bff 0%, #4d4dff 55%, #267bff 100%);
   color: #ffffff;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
     0 10px 30px -10px rgba(118, 43, 255, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -153,10 +154,11 @@ h4 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.03);
   color: #ffffff;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   transition:
     background-color 220ms ease,
     border-color 220ms ease,

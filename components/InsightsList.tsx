@@ -35,10 +35,10 @@ export function InsightsList() {
               role="tab"
               aria-selected={active}
               onClick={() => setSelected(cat)}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all cursor-pointer ${
+              className={`rounded-none px-4 py-2 text-sm font-medium transition-all cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#762BFF] to-[#267BFF] text-white shadow-[0_8px_24px_-8px_rgba(118,43,255,0.65)]"
-                  : "border border-white/[0.09] bg-[#101020]/70 text-[#A5A5B5] hover:border-[#762BFF]/45 hover:text-white"
+                  ? "border border-white/20 bg-gradient-to-r from-[#762BFF] to-[#267BFF] text-white shadow-[0_8px_24px_-8px_rgba(118,43,255,0.65)]"
+                  : "border border-white/[0.12] bg-[#101020]/70 text-[#A5A5B5] hover:border-[#762BFF]/45 hover:text-white"
               }`}
             >
               {cat}
@@ -85,7 +85,7 @@ export function InsightsList() {
                 </div>
                 <Link
                   href={`/insights/${featured.slug}`}
-                  className="btn-secondary rounded-xl px-5 py-2.5 text-sm"
+                  className="btn-secondary rounded-none px-5 py-2.5 text-sm"
                 >
                   <span>Read Article</span>
                   <Icon name="arrowRight" size={15} />
@@ -96,7 +96,7 @@ export function InsightsList() {
             {/* Abstract Editorial Accent Card */}
             <div className="lg:col-span-4 hidden lg:flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0B0B16] p-6 h-full min-h-[240px]">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A879FF]">
-                QEVORA Research Brief
+                QEVORAS Research Brief
               </span>
               <div className="my-6 space-y-2.5">
                 <div className="h-1.5 w-3/4 rounded-full bg-gradient-to-r from-[#762BFF] to-[#267BFF]" />

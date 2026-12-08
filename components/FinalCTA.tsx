@@ -61,7 +61,7 @@ export function FinalCTA({
             <div className="relative z-10 mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#762BFF]/35 bg-[#762BFF]/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8ADFF]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#762BFF]" />
-                Partner With QEVORA
+                Partner With QEVORAS
               </span>
 
               <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.12]">
@@ -75,14 +75,14 @@ export function FinalCTA({
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Link
                   href="/contact"
-                  className="btn-primary w-full sm:w-auto rounded-xl px-8 py-4 text-[15px]"
+                  className="btn-primary w-full sm:w-auto rounded-none px-8 py-4 text-[15px]"
                 >
                   <span>{ctaLabel}</span>
                   <Icon name="arrowRight" size={18} />
                 </Link>
                 <Link
                   href="/work"
-                  className="btn-secondary w-full sm:w-auto rounded-xl px-7 py-4 text-[15px]"
+                  className="btn-secondary w-full sm:w-auto rounded-none px-7 py-4 text-[15px]"
                 >
                   <span>Explore Our Work</span>
                 </Link>
