@@ -77,7 +77,7 @@ export function InteractiveStudio() {
   const [vcardEmail, setVcardEmail] = useState("mrafiqdot825@gmail.com");
   const [vcardUrl, setVcardUrl] = useState("https://rafiqdev.com");
 
-  const [emailTo, setEmailTo] = useState("info@rafiqdev.com");
+  const [emailTo, setEmailTo] = useState("info@qevoras.com");
   const [emailSubject, setEmailSubject] = useState("Partnership Inquiry");
   const [emailBody, setEmailBody] = useState(
     "Hello! I loved creating QR codes with Qevoras.",

@@ -120,7 +120,7 @@ const jsonLdSchema = {
       "@id": "https://www.qevoras.com/#organization",
       name: "Qevoras",
       url: "https://www.qevoras.com/",
-      email: "mrafiqdot825@gmail.com",
+      email: "info@qevoras.com",
       logo: {
         "@type": "ImageObject",
         url: "https://www.qevoras.com/assets/images/icon.png",
@@ -130,7 +130,8 @@ const jsonLdSchema = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "mrafiqdot825@gmail.com",
+        email: "info@qevoras.com",
+        url: "https://www.qevoras.com/contact",
         availableLanguage: ["English"],
       },
       founder: {

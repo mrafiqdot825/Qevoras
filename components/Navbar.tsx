@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
@@ -21,29 +22,41 @@ import { useFlashlight } from "./FlashlightProvider";
 import { QevorasWordmark } from "./QevorasWordmark";
 
 export function Navbar() {
-  const [activeTab, setActiveTab] = useState("Overview");
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [activeTab, setActiveTab] = useState(
+    pathname === "/contact" ? "Contact" : "Overview",
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSolid, setIsSolid] = useState(false);
   const { triggerTransition } = useGlassTransition();
   const { isActive: isFlashlightOn, toggle: toggleFlashlight } =
     useFlashlight();
 
+  const resolveHref = (hash: string) => {
+    if (hash.startsWith("/")) return hash;
+    if (hash === "#") return isHome ? "#" : "/";
+    return isHome ? hash : `/${hash}`;
+  };
+
   const navLinks = [
-    { label: "Studio", href: "#studio" },
-    { label: "Templates", href: "#templates" },
-    { label: "Features", href: "#features" },
-    { label: "FAQ", href: "#faq" },
+    { label: "Studio", href: resolveHref("#studio") },
+    { label: "Templates", href: resolveHref("#templates") },
+    { label: "Features", href: resolveHref("#features") },
+    { label: "FAQ", href: resolveHref("#faq") },
+    { label: "Contact", href: "/contact" },
   ];
 
   const allMobileLinks = [
-    { label: "Overview", href: "#" },
-    { label: "Live Studio", href: "#studio" },
-    { label: "Templates", href: "#templates" },
-    { label: "Features", href: "#features" },
-    { label: "Customization", href: "#customization" },
-    { label: "Print & Vector", href: "#vector-quality" },
-    { label: "Privacy", href: "#privacy" },
-    { label: "FAQ", href: "#faq" },
+    { label: "Overview", href: resolveHref("#") },
+    { label: "Live Studio", href: resolveHref("#studio") },
+    { label: "Templates", href: resolveHref("#templates") },
+    { label: "Features", href: resolveHref("#features") },
+    { label: "Customization", href: resolveHref("#customization") },
+    { label: "Print & Vector", href: resolveHref("#vector-quality") },
+    { label: "Privacy", href: resolveHref("#privacy") },
+    { label: "FAQ", href: resolveHref("#faq") },
+    { label: "Contact", href: "/contact" },
   ];
 
   const handleNavClick = (
@@ -74,6 +87,11 @@ export function Navbar() {
       const threshold = window.innerHeight * 0.3;
       setIsSolid(window.scrollY > threshold);
 
+      if (!isHome) {
+        setActiveTab(pathname === "/contact" ? "Contact" : "Overview");
+        return;
+      }
+
       const sections = [
         { id: "download", name: "Download" },
         { id: "faq", name: "FAQ" },
@@ -99,7 +117,7 @@ export function Navbar() {
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isHome, pathname]);
 
   return (
     <>
@@ -118,8 +136,8 @@ export function Navbar() {
           {/* Left: Urbanist 300 Wordmark + 1x42px Divider + Version Selector */}
           <div className="flex items-center shrink-0">
             <a
-              href="#"
-              onClick={(e) => handleNavClick(e, "#", "Overview")}
+              href={resolveHref("#")}
+              onClick={(e) => handleNavClick(e, resolveHref("#"), "Overview")}
               className="flex items-center group select-none"
               aria-label="Qevoras Home"
             >

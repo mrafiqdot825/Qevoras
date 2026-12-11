@@ -72,8 +72,6 @@ export function CtaBanner() {
                 </span>
                 <span>•</span>
                 <span>Requires Android 8.0+</span>
-                <span>•</span>
-                <span>Free &amp; Open Source</span>
               </div>
             </div>
 

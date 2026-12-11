@@ -162,12 +162,20 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <GlassTransitionLink
+                  href="/contact"
+                  className="hover:text-[var(--plum)] transition-colors"
+                >
+                  Contact Us
+                </GlassTransitionLink>
+              </li>
+              <li>
                 <a
-                  href="mailto:mrafiqdot825@gmail.com"
+                  href="mailto:info@qevoras.com"
                   className="inline-flex items-center gap-1.5 hover:text-[var(--plum)] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>info@rafiqdev.com</span>
+                  <span>info@qevoras.com</span>
                 </a>
               </li>
             </ul>
