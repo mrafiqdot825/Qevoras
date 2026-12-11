@@ -308,6 +308,104 @@ section:focus {
   animation: heartPop 360ms var(--out);
 }
 
+/* 5-Sliver Expanding Format Rail (container-query zero-rewrap captions + 3D blob art) */
+.format-rail-stage {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: row;
+  gap: 1%;
+  width: 100%;
+}
+
+.format-rail-item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 13%;
+  height: clamp(320px, 46vw, 480px);
+  border-radius: 18px;
+  overflow: hidden;
+  filter: brightness(0.8);
+  transition:
+    width 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.5s ease,
+    box-shadow 0.5s ease;
+  will-change: width, filter;
+}
+
+.format-rail-item[data-open="true"] {
+  width: 44%;
+  filter: brightness(1.05);
+  box-shadow: 0 24px 54px -18px rgba(29, 26, 28, 0.34);
+}
+
+/* Sculptural 3D organic blob pseudo-element with radial highlight */
+.format-rail-item::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.88);
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.72) 0%,
+    var(--blob-mid, rgba(247, 217, 198, 0.42)) 38%,
+    var(--blob-deep, rgba(74, 15, 58, 0.45)) 78%,
+    rgba(20, 16, 18, 0.25) 100%
+  );
+  box-shadow:
+    inset -18px -22px 36px rgba(20, 16, 18, 0.28),
+    inset 14px 14px 26px rgba(255, 255, 255, 0.4),
+    0 24px 48px rgba(20, 16, 18, 0.26);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.format-rail-item[data-open="true"]::before {
+  transform: translateX(-50%) scale(1.08) rotate(8deg);
+}
+
+/* Bottom-up dark scrim for guaranteed caption legibility */
+.format-rail-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 16, 18, 0.82) 0%,
+    rgba(20, 16, 18, 0.32) 38%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.format-rail-caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 44cqw;
+  padding: clamp(16px, 2.6cqw, 30px);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.36s ease 0s,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+  pointer-events: none;
+}
+
+.format-rail-item[data-open="true"] .format-rail-caption {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.44s ease 0.12s,
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  pointer-events: auto;
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *,

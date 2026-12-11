@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import gsap from "gsap";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   Star,
   Download,
   X,
   Check,
   Sparkles,
+  Crown,
 } from "lucide-react";
 import {
   TEMPLATES_DATA,
@@ -24,6 +28,28 @@ import { Button } from "./ui/Button";
 import { GlassTransitionLink } from "./GlassTransitionLink";
 import { usePremiumToast } from "./PremiumToastProvider";
 
+// Width share by distance from active panel: 0 -> hero, 1 -> side, 2 -> slim, 3 -> sliver
+const SHARE = [0.52, 0.15, 0.055, 0.028, 0];
+
+function getShare(distanceAbs: number): number {
+  if (distanceAbs >= 4) return 0;
+  const i = Math.floor(distanceAbs);
+  const t = distanceAbs - i;
+  return SHARE[i] + (SHARE[i + 1] - SHARE[i]) * t;
+}
+
+const PANEL_BACKGROUNDS: string[] = [
+  "linear-gradient(145deg, #4b3944 0%, #7d5865 48%, #d69386 100%)",
+  "linear-gradient(145deg, #2d3b2c 0%, #5c7356 52%, #c9d8be 100%)",
+  "linear-gradient(145deg, #4a2614 0%, #9b5228 52%, #f4b84d 100%)",
+  "linear-gradient(145deg, #2d1847 0%, #634099 52%, #c9a9f6 100%)",
+  "linear-gradient(145deg, #450c2c 0%, #8b2859 52%, #f7b9a5 100%)",
+  "linear-gradient(145deg, #1b2838 0%, #3a5678 52%, #afc0f5 100%)",
+  "linear-gradient(145deg, #252023 0%, #4e4248 52%, #d8c3b8 100%)",
+  "linear-gradient(145deg, #3c1e34 0%, #7a3e63 52%, #f0bfa8 100%)",
+  "linear-gradient(145deg, #3d2c0b 0%, #8c6519 52%, #fbe9a8 100%)",
+];
+
 export function TemplatesGallery() {
   const { showPremiumToast } = usePremiumToast();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -33,29 +59,329 @@ export function TemplatesGallery() {
     null
   );
   const [exportedKind, setExportedKind] = useState<string | null>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const capWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const capSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  const stateRef = useRef({ pos: 0, open: 1 });
+  const curRef = useRef(0);
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const autoRef = useRef<gsap.core.Tween | null>(null);
+  const hoverPausedRef = useRef(false);
+  const modalOpenRef = useRef(false);
 
   const filteredTemplates = useMemo(() => {
-    if (selectedCategory === "All") return TEMPLATES_DATA.slice(0, 8);
+    if (selectedCategory === "All") return TEMPLATES_DATA;
     return TEMPLATES_DATA.filter((t) => t.category === selectedCategory);
   }, [selectedCategory]);
 
+  const templateSvgs = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const t of filteredTemplates) {
+      map[t.id] = generateQRSVGString({
+        text: t.sampleValue,
+        fgColor: t.color,
+        bgColor: "#FFFFFF",
+        moduleShape: t.moduleShape,
+        eyeStyle: t.eyeStyle,
+        logo: t.logo,
+      });
+    }
+    return map;
+  }, [filteredTemplates]);
+
+  useEffect(() => {
+    modalOpenRef.current = Boolean(activeTemplate);
+    if (activeTemplate) {
+      autoRef.current?.kill();
+    }
+  }, [activeTemplate]);
+
+  const renderCascade = useCallback(() => {
+    const track = trackRef.current;
+    const n = filteredTemplates.length;
+    if (!track || n === 0) return;
+
+    const TW = track.clientWidth;
+    if (TW <= 0) return;
+
+    const GAP = 8;
+    const { pos, open } = stateRef.current;
+
+    const wrap = (d: number) => {
+      let r = ((d % n) + n) % n;
+      if (r > n / 2) r -= n;
+      return r;
+    };
+
+    const items = filteredTemplates
+      .map((_, i) => {
+        const d = n === 1 ? 0 : wrap(i - pos);
+        let raw = n === 1 ? 1 : getShare(Math.abs(d));
+        raw =
+          raw * open +
+          (Math.abs(d) < 0.5 ? 1 - open : 0) * (1 - Math.abs(d) * 2);
+        return {
+          i,
+          d,
+          raw,
+          g: GAP * Math.min(1, raw / 0.02),
+        };
+      })
+      .sort((a, b) => a.d - b.d);
+
+    const sumRaw = items.reduce((s, it) => s + it.raw, 0) || 1;
+    const sumGap =
+      items.reduce((s, it) => s + it.g, 0) - (items[items.length - 1]?.g || 0);
+    const S = (TW - sumGap) / sumRaw;
+    const heroW = Math.max(
+      SHARE[0] * S * open,
+      ...items.map((it) => it.raw * S)
+    );
+
+    let x = 0;
+    for (const it of items) {
+      const panel = panelRefs.current[it.i];
+      const inner = innerRefs.current[it.i];
+      const capWrap = capWrapRefs.current[it.i];
+      const w = Math.max(0, it.raw * S);
+
+      if (panel) {
+        gsap.set(panel, {
+          x,
+          width: w,
+          autoAlpha: w < 0.5 ? 0 : 1,
+          zIndex: 10 - Math.round(Math.abs(it.d)),
+        });
+      }
+      if (inner) {
+        // Keep inner stage hero-sized and centered so panels act as moving windows
+        gsap.set(inner, {
+          width: heroW,
+          x: -heroW / 2 + it.d * heroW * 0.08,
+        });
+      }
+      if (capWrap) {
+        gsap.set(capWrap, {
+          opacity: Math.max(0, 1 - Math.abs(it.d) * 2.2),
+        });
+      }
+      x += w + it.g;
+    }
+  }, [filteredTemplates]);
+
+  const stopAuto = useCallback(() => {
+    autoRef.current?.kill();
+    autoRef.current = null;
+  }, []);
+
+  const goToRef = useRef<(target: number, dur?: number) => void>(() => {});
+
+  const restartAuto = useCallback(() => {
+    stopAuto();
+    if (
+      filteredTemplates.length <= 1 ||
+      hoverPausedRef.current ||
+      modalOpenRef.current
+    ) {
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    autoRef.current = gsap.delayedCall(2.8, () =>
+      goToRef.current(curRef.current + 1)
+    );
+  }, [filteredTemplates.length, stopAuto]);
+
+  const goTo = useCallback(
+    (target: number, dur = 1.05) => {
+      const n = filteredTemplates.length;
+      if (n <= 1) return;
+
+      const dir = Math.sign(target - curRef.current) || 1;
+      curRef.current = Math.round(target);
+      const normalizedIdx = ((curRef.current % n) + n) % n;
+      setActiveIdx(normalizedIdx);
+
+      const reduce =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      tweenRef.current?.kill();
+      tweenRef.current = gsap.to(stateRef.current, {
+        pos: curRef.current,
+        duration: reduce ? 0.01 : dur,
+        ease: "power3.inOut",
+        onUpdate: renderCascade,
+      });
+
+      const capSpan = capSpanRefs.current[normalizedIdx];
+      if (capSpan && !reduce) {
+        gsap.fromTo(
+          capSpan,
+          { yPercent: dir > 0 ? 110 : -110 },
+          {
+            yPercent: 0,
+            duration: 0.75,
+            delay: dur * 0.42,
+            ease: "expo.out",
+            overwrite: true,
+          }
+        );
+      }
+
+      restartAuto();
+    },
+    [filteredTemplates.length, renderCascade, restartAuto]
+  );
+
+  useEffect(() => {
+    goToRef.current = goTo;
+  }, [goTo]);
+
+  const next = useCallback(() => goTo(curRef.current + 1), [goTo]);
+  const prev = useCallback(() => goTo(curRef.current - 1), [goTo]);
+
+  // Initialize / reset on category change or resize
+  useEffect(() => {
+    stopAuto();
+    tweenRef.current?.kill();
+    curRef.current = 0;
+    stateRef.current = { pos: 0, open: 1 };
+    setActiveIdx(0);
+
+    renderCascade();
+    restartAuto();
+
+    const onResize = () => renderCascade();
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      stopAuto();
+      tweenRef.current?.kill();
+    };
+  }, [filteredTemplates, renderCascade, restartAuto, stopAuto]);
+
+  // Keyboard ArrowLeft / ArrowRight when section is in view
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (modalOpenRef.current) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (!rootRef.current) return;
+      const rect = rootRef.current.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.85 && rect.bottom > 120;
+      if (!inView) return;
+
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [next, prev]);
+
+  // Velocity-aware horizontal drag on the track
+  const dragRef = useRef({
+    active: false,
+    x0: 0,
+    p0: 0,
+    lx: 0,
+    lt: 0,
+    v: 0,
+    moved: false,
+  });
+
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (filteredTemplates.length <= 1) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a")) return;
+
+    dragRef.current = {
+      active: true,
+      x0: e.clientX,
+      p0: stateRef.current.pos,
+      lx: e.clientX,
+      lt: performance.now(),
+      v: 0,
+      moved: false,
+    };
+    tweenRef.current?.kill();
+    stopAuto();
+    trackRef.current?.setPointerCapture(e.pointerId);
+  };
+
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || !trackRef.current) return;
+    const now = performance.now();
+    const dxStep = e.clientX - dragRef.current.lx;
+    dragRef.current.v = dxStep / Math.max(1, now - dragRef.current.lt);
+    dragRef.current.lx = e.clientX;
+    dragRef.current.lt = now;
+
+    if (Math.abs(e.clientX - dragRef.current.x0) > 6) {
+      dragRef.current.moved = true;
+    }
+
+    stateRef.current.pos =
+      dragRef.current.p0 -
+      (e.clientX - dragRef.current.x0) / (trackRef.current.clientWidth * 0.3);
+    renderCascade();
+  };
+
+  const handleTrackPointerUp = () => {
+    if (!dragRef.current.active) return;
+    const v = dragRef.current.v;
+    dragRef.current.active = false;
+    goTo(Math.round(stateRef.current.pos - v * 0.9), 0.95);
+  };
+
   const toggleFavorite = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
+    setFavorites((prevFav) => ({ ...prevFav, [id]: !prevFav[id] }));
     setPoppedId(id);
     window.setTimeout(() => setPoppedId(null), 380);
   };
 
+  const handleInspectTemplate = (template: TemplateItem) => {
+    if (template.logo === "drive") {
+      showPremiumToast("Google Drive Media Vault Template");
+      return;
+    }
+    setActiveTemplate(template);
+  };
+
+  const handlePanelClick = (idx: number, template: TemplateItem) => {
+    if (dragRef.current.moved) return;
+    const n = filteredTemplates.length;
+    if (idx === activeIdx) {
+      handleInspectTemplate(template);
+      return;
+    }
+    // Glide clicked flanking panel directly into the center hero slot
+    let delta = ((idx - activeIdx) % n + n) % n;
+    if (delta > n / 2) delta -= n;
+    goTo(curRef.current + delta, 0.95);
+  };
+
   useEffect(() => {
     if (!activeTemplate) return;
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveTemplate(null);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [activeTemplate]);
@@ -85,21 +411,36 @@ export function TemplatesGallery() {
     window.setTimeout(() => setExportedKind(null), 2200);
   };
 
+  const currentCounter =
+    filteredTemplates.length > 0
+      ? String(activeIdx + 1).padStart(2, "0")
+      : "00";
+  const totalCounter = String(filteredTemplates.length).padStart(2, "0");
+
   return (
     <section
       id="templates"
-      className="py-16 md:py-24 relative scroll-mt-24"
+      ref={rootRef}
+      onPointerEnter={() => {
+        hoverPausedRef.current = true;
+        stopAuto();
+      }}
+      onPointerLeave={() => {
+        hoverPausedRef.current = false;
+        restartAuto();
+      }}
+      className="py-16 md:py-24 relative scroll-mt-24 overflow-hidden"
       style={{
-        paddingLeft: "clamp(20px, 9.5vw, 170px)",
-        paddingRight: "clamp(20px, 9.5vw, 170px)",
+        paddingLeft: "clamp(20px, 6vw, 120px)",
+        paddingRight: "clamp(20px, 6vw, 120px)",
       }}
     >
-      <div className="w-full mx-auto">
-        {/* Krung-Style Section Header: Gilda Display Left + See All Pill Right */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div className="w-full max-w-[1400px] mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold tracking-widest text-[#8a7f83] uppercase">
-              Curated Designer Blueprints
+              Cascading Template Showcase
             </p>
             <h2
               className="font-serif font-normal text-[#1d1a1c] leading-tight"
@@ -114,7 +455,7 @@ export function TemplatesGallery() {
             onClick={() => setSelectedCategory("All")}
             className="self-start sm:self-auto px-5 py-2 rounded-[20px] border-[1.4px] border-[#1d1a1c] text-xs sm:text-sm font-medium text-[#1d1a1c] hover:bg-[#1d1a1c] hover:text-white transition-colors duration-200 cursor-pointer"
           >
-            See All
+            See All ({TEMPLATES_DATA.length})
           </button>
         </div>
 
@@ -136,129 +477,168 @@ export function TemplatesGallery() {
           ))}
         </div>
 
-        {/* 4-Column Tactile Editorial Cards Grid (2 cols <= 1000px) */}
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 min-[1001px]:grid-cols-4"
-          style={{ gap: "clamp(14px, 2.2vw, 30px)" }}
-        >
-          {filteredTemplates.map((template) => {
-            const svgString = generateQRSVGString({
-              text: template.sampleValue,
-              fgColor: template.color,
-              bgColor: "#FFFFFF",
-              moduleShape: template.moduleShape,
-              eyeStyle: template.eyeStyle,
-              logo: template.logo,
-            });
-            const isFav = Boolean(favorites[template.id]);
-            const isDrivePro = template.logo === "drive";
+        {/* Cascading Slider Track */}
+        <div className="flex flex-col items-center gap-6 select-none">
+          <div
+            ref={trackRef}
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handleTrackPointerMove}
+            onPointerUp={handleTrackPointerUp}
+            onPointerCancel={handleTrackPointerUp}
+            className="relative w-full touch-pan-y cursor-grab active:cursor-grabbing"
+            style={{
+              height: "clamp(320px, min(56vh, 46vw), 520px)",
+            }}
+          >
+            {filteredTemplates.map((template, idx) => {
+              const isFav = Boolean(favorites[template.id]);
+              const isDrivePro = template.logo === "drive";
+              const svgString = templateSvgs[template.id] || "";
+              const bgGrad = PANEL_BACKGROUNDS[idx % PANEL_BACKGROUNDS.length];
 
-            return (
-              <div
-                key={template.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  if (isDrivePro) {
-                    showPremiumToast("Google Drive Media Vault Template");
-                    return;
-                  }
-                  setActiveTemplate(template);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (isDrivePro) {
-                      showPremiumToast("Google Drive Media Vault Template");
-                      return;
-                    }
-                    setActiveTemplate(template);
-                  }
-                }}
-                className="group relative aspect-[203/268] rounded-[12px] overflow-hidden shadow-[0_12px_30px_rgba(110,60,50,0.16)] hover:shadow-[0_20px_42px_rgba(110,60,50,0.24)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between p-4 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1a1c]"
-                style={{
-                  background: `linear-gradient(155deg, ${template.gradient[0]} 0%, ${template.gradient[1]} 100%)`,
-                }}
-              >
-                {/* Bottom Darkening Gradient for Crisp White Overlay Copy */}
+              return (
                 <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(29,26,28,0) 0%, rgba(29,26,28,0.68) 65%, rgba(29,26,28,0.88) 100%)",
+                  key={template.id}
+                  ref={(el) => {
+                    panelRefs.current[idx] = el;
                   }}
-                />
-
-                {/* Top Row: Frosted Format/Free Pill + 30px White Heart Button */}
-                <div className="relative z-10 flex items-center justify-between">
-                  {isDrivePro ? (
-                    <span className="px-2.5 py-1 rounded-[6px] bg-[#f39419] text-[11px] font-bold uppercase tracking-wider text-white shadow-2xs">
-                      PRO
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded-[6px] bg-white/82 backdrop-blur-[6px] text-[11.5px] font-semibold text-[#1d1a1c] shadow-2xs">
-                      Free
-                      <span className="opacity-60 font-normal">/{template.type}</span>
-                    </span>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={(e) => toggleFavorite(e, template.id)}
-                    aria-label={
-                      isFav
-                        ? `Remove ${template.title} from favorites`
-                        : `Save ${template.title} to favorites`
-                    }
-                    className={`w-[30px] h-[30px] rounded-full bg-white/92 backdrop-blur-xs flex items-center justify-center shadow-xs transition-transform cursor-pointer ${
-                      poppedId === template.id ? "animate-heart-pop" : ""
-                    }`}
+                  onClick={() => handlePanelClick(idx, template)}
+                  className="absolute top-0 h-full rounded-[10px] overflow-hidden bg-[#1d1a1c] shadow-[0_20px_48px_-16px_rgba(29,26,28,0.34)] will-change-transform cursor-pointer"
+                >
+                  {/* Hero-sized Moving Window Interior */}
+                  <div
+                    ref={(el) => {
+                      innerRefs.current[idx] = el;
+                    }}
+                    style={{ background: bgGrad }}
+                    className="absolute top-0 left-1/2 h-full flex flex-col items-center justify-center p-6 sm:p-10 will-change-transform"
                   >
-                    <Heart
-                      className={`w-3.5 h-3.5 transition-colors ${
-                        isFav
-                          ? "fill-[#ff4d5e] text-[#ff4d5e]"
-                          : "text-[#1d1a1c]"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Center Floating Crisp Scannable QR Preview */}
-                <div className="relative z-10 my-auto flex items-center justify-center">
-                  <div className="w-[62%] aspect-square bg-white rounded-[12px] p-2.5 shadow-[0_12px_28px_rgba(29,26,28,0.18)] transition-transform duration-700 ease-out group-hover:scale-[1.07]">
+                    {/* Subtle Soft Aura behind QR */}
                     <div
-                      className="w-full h-full"
-                      dangerouslySetInnerHTML={{ __html: svgString }}
+                      aria-hidden="true"
+                      className="absolute w-72 h-72 rounded-full bg-white/15 blur-3xl pointer-events-none"
                     />
-                  </div>
-                </div>
 
-                {/* Bottom-Left Overlay Copy: Name, Category, 5 Yellow Stars */}
-                <div className="relative z-10 text-white space-y-1">
-                  <h3 className="font-sans font-semibold text-[15.5px] leading-snug">
-                    {template.title}
-                  </h3>
-                  <div className="text-[12px] text-white/80">
-                    {template.category} · {template.moduleShape}
-                  </div>
-                  <div className="flex items-center gap-1 pt-0.5">
-                    {[0, 1, 2, 3, 4].map((s) => (
-                      <Star
-                        key={s}
-                        className="w-3 h-3 fill-[#f7c325] text-[#f7c325]"
-                        aria-hidden="true"
+                    {/* Top Floating Status Row inside Hero Window */}
+                    <div className="absolute top-4 sm:top-5 inset-x-4 sm:inset-x-6 flex items-center justify-between z-10">
+                      {isDrivePro ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#f39419] text-white text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                          <Crown className="w-3 h-3" />
+                          PRO
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-[6px] bg-white/85 backdrop-blur-xs text-[#1d1a1c] text-[11.5px] font-semibold shadow-xs">
+                          {template.category} · {template.type.toUpperCase()}
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => toggleFavorite(e, template.id)}
+                        aria-label={
+                          isFav
+                            ? `Remove ${template.title} from favorites`
+                            : `Save ${template.title} to favorites`
+                        }
+                        className={`w-8 h-8 rounded-full bg-white/90 text-[#1d1a1c] flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-105 ${
+                          poppedId === template.id ? "animate-heart-pop" : ""
+                        }`}
+                      >
+                        <Heart
+                          className={`w-3.5 h-3.5 ${
+                            isFav
+                              ? "fill-[#ff4d5e] text-[#ff4d5e]"
+                              : "text-[#1d1a1c]"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Center Scannable QR Preview Plate */}
+                    <div className="relative z-10 w-[160px] sm:w-[215px] aspect-square bg-white rounded-[14px] p-3 shadow-[0_20px_44px_rgba(29,26,28,0.3)] border border-white/60 transition-transform duration-500 hover:scale-[1.03]">
+                      <div
+                        className="w-full h-full pointer-events-none"
+                        dangerouslySetInnerHTML={{ __html: svgString }}
                       />
-                    ))}
-                    <span className="text-[11.5px] font-medium text-white/90 ml-1">
-                      4,9
-                    </span>
+                    </div>
+                  </div>
+
+                  {/* Bottom Dark Scrim for Crisp Caption */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(29,26,28,0.68) 0%, rgba(29,26,28,0.18) 32%, transparent 52%)",
+                    }}
+                  />
+
+                  {/* Bottom Caption & Action Bar (fades out on side slivers) */}
+                  <div
+                    ref={(el) => {
+                      capWrapRefs.current[idx] = el;
+                    }}
+                    className="absolute left-4 right-4 sm:left-6 sm:right-6 bottom-4 sm:bottom-6 z-10 flex items-end justify-between gap-3"
+                  >
+                    <div className="overflow-hidden min-w-0">
+                      <span
+                        ref={(el) => {
+                          capSpanRefs.current[idx] = el;
+                        }}
+                        className="block text-white"
+                      >
+                        <span className="block font-sans font-semibold text-base sm:text-xl tracking-[-0.01em] leading-tight truncate">
+                          {template.title}
+                        </span>
+                        <span className="block text-xs text-white/80 mt-0.5 truncate capitalize">
+                          {template.moduleShape} modules · {template.eyeStyle} eyes
+                        </span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInspectTemplate(template);
+                      }}
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#f39419] text-[#1d1a1c] hover:text-white text-xs font-semibold shadow-md transition-colors cursor-pointer"
+                    >
+                      <span>{isDrivePro ? "Pro" : "Export"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Cascading Slider Controls (Prev / Counter / Next) */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={prev}
+              disabled={filteredTemplates.length <= 1}
+              aria-label="Previous template"
+              className="w-9 h-9 rounded-[7px] bg-[#1d1a1c]/12 hover:bg-[#1d1a1c] text-[#1d1a1c] hover:text-white disabled:opacity-40 flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <span className="text-xs font-mono font-semibold tracking-wider text-[#5c5156] min-w-[60px] text-center">
+              {currentCounter} / {totalCounter}
+            </span>
+
+            <button
+              type="button"
+              onClick={next}
+              disabled={filteredTemplates.length <= 1}
+              aria-label="Next template"
+              className="w-9 h-9 rounded-[7px] bg-[#1d1a1c] hover:bg-[#f39419] text-white disabled:opacity-40 flex items-center justify-center shadow-xs transition-all hover:-translate-y-0.5 cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Explore More Editorial Banner */}
@@ -272,7 +652,7 @@ export function TemplatesGallery() {
             </h3>
             <p className="text-sm text-[#5c5156] leading-relaxed">
               Customize contact cards, Wi-Fi guest keys, restaurant menus, and
-              Google Drive vaults with infinite vector SVG export.
+              event passes with infinite vector SVG export.
             </p>
           </div>
 
@@ -297,7 +677,7 @@ export function TemplatesGallery() {
             className="relative w-full max-w-2xl bg-white rounded-[22px] overflow-hidden shadow-[0_28px_72px_rgba(29,26,28,0.3)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top Peach Band (Krung Detail Aesthetic) */}
+            {/* Top Peach Band */}
             <div className="bg-[#f7d9c6] px-6 sm:px-8 pt-6 pb-5 flex items-center justify-between">
               <div className="text-xs text-[#5c5156]">
                 Home › Templates › {activeTemplate.category} ›{" "}

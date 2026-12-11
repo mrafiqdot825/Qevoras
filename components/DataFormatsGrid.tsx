@@ -1,194 +1,309 @@
 "use client";
 
-import { ChevronRight, Sparkles, Lock } from "lucide-react";
-import { GlassTransitionLink } from "./GlassTransitionLink";
-import { usePremiumToast } from "./PremiumToastProvider";
+import { useEffect, useState } from "react";
 import {
-  BotanicalBranch,
-  LeafSpray,
-  FloralSprig,
-  CircularArrowButton,
-  GoogleDriveIcon,
-} from "./icons";
+  ChevronRight,
+  Sparkles,
+  Globe,
+  Wifi,
+  Contact,
+  Mail,
+  Crown,
+  ArrowUpRight,
+} from "lucide-react";
+import { GlassTransitionLink } from "./GlassTransitionLink";
+import {
+  getEventImpactOrigin,
+  useGlassTransition,
+} from "./GlassTransitionProvider";
+import { usePremiumToast } from "./PremiumToastProvider";
+import { GoogleDriveIcon } from "./icons";
+
+interface RailFormatItem {
+  id: string;
+  indexLabel: string;
+  tagline: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  gradient: string;
+  blobMid: string;
+  blobDeep: string;
+  isPro?: boolean;
+  icon: "url" | "wifi" | "vcard" | "comms" | "drive";
+}
+
+const RAIL_ITEMS: RailFormatItem[] = [
+  {
+    id: "url",
+    indexLabel: "01",
+    tagline: "Direct Permanent Links",
+    title: "Website URLs",
+    subtitle: "Zero redirects · Never expires",
+    href: "#studio",
+    gradient: "linear-gradient(155deg, #4b3944 0%, #7d5865 52%, #e5a695 100%)",
+    blobMid: "rgba(247, 185, 165, 0.55)",
+    blobDeep: "rgba(74, 15, 58, 0.65)",
+    icon: "url",
+  },
+  {
+    id: "wifi",
+    indexLabel: "02",
+    tagline: "One-Tap Guest Access",
+    title: "Wi-Fi Networks",
+    subtitle: "WPA / WEP encoded 100% offline",
+    href: "#studio",
+    gradient: "linear-gradient(155deg, #1b3b2b 0%, #4b6e56 52%, #c9d8be 100%)",
+    blobMid: "rgba(201, 216, 190, 0.58)",
+    blobDeep: "rgba(27, 59, 43, 0.68)",
+    icon: "wifi",
+  },
+  {
+    id: "vcard",
+    indexLabel: "03",
+    tagline: "Executive Networking",
+    title: "Digital vCards",
+    subtitle: "Contacts saved in a single scan",
+    href: "#studio",
+    gradient: "linear-gradient(155deg, #4a2614 0%, #9b5228 52%, #f4b84d 100%)",
+    blobMid: "rgba(251, 233, 168, 0.62)",
+    blobDeep: "rgba(74, 38, 20, 0.68)",
+    icon: "vcard",
+  },
+  {
+    id: "comms",
+    indexLabel: "04",
+    tagline: "Instant Direct Triggers",
+    title: "Email, SMS & Phone",
+    subtitle: "Pre-filled messages & one-tap dial",
+    href: "#studio",
+    gradient: "linear-gradient(155deg, #2d1847 0%, #634099 52%, #c9a9f6 100%)",
+    blobMid: "rgba(217, 212, 245, 0.58)",
+    blobDeep: "rgba(50, 22, 74, 0.7)",
+    icon: "comms",
+  },
+  {
+    id: "drive",
+    indexLabel: "05",
+    tagline: "Cloud Media & Folders",
+    title: "Google Drive Vault",
+    subtitle: "Coming soon in Qevoras Pro",
+    href: "#studio",
+    gradient: "linear-gradient(155deg, #1d1a1c 0%, #5c2a3a 52%, #f39419 100%)",
+    blobMid: "rgba(243, 148, 25, 0.52)",
+    blobDeep: "rgba(29, 26, 28, 0.72)",
+    isPro: true,
+    icon: "drive",
+  },
+];
 
 export function DataFormatsGrid() {
   const { showPremiumToast } = usePremiumToast();
-  const tiles = [
-    {
-      id: "url",
-      title: "Website & Socials",
-      tagline: "Direct URL links",
-      desc: "Instant portals for design portfolios, Instagram, YouTube, Notion docs & shop storefronts.",
-      bgColor: "bg-[var(--lavender)]",
-      textColor: "text-[var(--ink)]",
-      mutedColor: "text-[#3E373B]", // WCAG AA compliant on lavender
-      illustration: (
-        <BotanicalBranch className="w-24 h-24 sm:w-28 sm:h-28 text-[var(--plum)]" />
-      ),
-      hash: "#studio",
-    },
-    {
-      id: "wifi",
-      title: "Wi-Fi Quick-Connect",
-      tagline: "Zero password typing",
-      desc: "Effortless instant internet access for cafe guests, co-working spaces & dining tables.",
-      bgColor: "bg-[var(--sage)]",
-      textColor: "text-[var(--ink)]",
-      mutedColor: "text-[#313C2C]", // WCAG AA compliant on sage
-      illustration: (
-        <LeafSpray className="w-24 h-24 sm:w-28 sm:h-28 text-[var(--leaf)]" />
-      ),
-      hash: "#studio",
-    },
-    {
-      id: "vcard",
-      title: "Digital vCard",
-      tagline: "Instant address book sync",
-      desc: "Full contact cards, phone numbers, job titles & corporate emails saved in one single tap.",
-      bgColor: "bg-[var(--butter)]",
-      textColor: "text-[var(--ink)]",
-      mutedColor: "text-[#4A3D1E]", // WCAG AA compliant on butter
-      illustration: <FloralSprig className="w-24 h-24 sm:w-28 sm:h-28" />,
-      hash: "#studio",
-    },
-    {
-      id: "messages",
-      title: "Messages & Phone",
-      tagline: "One-touch dialer & email",
-      desc: "Trigger pre-filled support emails, one-tap hotline phone calls, or offline text vouchers.",
-      bgColor: "bg-[var(--peach)]",
-      textColor: "text-[var(--ink)]",
-      mutedColor: "text-[#472D24]", // WCAG AA compliant on peach
-      illustration: (
-        <BotanicalBranch className="w-24 h-24 sm:w-28 sm:h-28 text-[#9E4A35] -scale-x-100" />
-      ),
-      hash: "#studio",
-    },
-  ];
+  const { triggerTransition } = useGlassTransition();
+  const [openIndex, setOpenIndex] = useState(0);
+  const [isTouch, setIsTouch] = useState(false);
+
+  // Detect touch devices and auto-cycle every 2.2s (respecting prefers-reduced-motion)
+  useEffect(() => {
+    const coarse =
+      window.matchMedia?.("(pointer: coarse)").matches ||
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0;
+    const reduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+    setIsTouch(Boolean(coarse));
+
+    if (!coarse || reduced) return;
+
+    const timer = window.setInterval(() => {
+      setOpenIndex((prev) => (prev + 1) % RAIL_ITEMS.length);
+    }, 2200);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleActivate = (
+    e: React.MouseEvent<HTMLElement>,
+    item: RailFormatItem,
+    idx: number
+  ) => {
+    // On touch, first tap opens a closed sliver; tapping an open sliver triggers its action
+    if (isTouch && openIndex !== idx) {
+      setOpenIndex(idx);
+      return;
+    }
+
+    if (item.isPro) {
+      showPremiumToast("Google Drive Videos, Photos & Folders QR");
+      return;
+    }
+
+    const { origin, isKeyboard } = getEventImpactOrigin(e);
+    triggerTransition({
+      href: item.href,
+      label: item.title,
+      origin,
+      isKeyboard,
+    });
+  };
+
+  const renderIcon = (kind: RailFormatItem["icon"]) => {
+    switch (kind) {
+      case "url":
+        return <Globe className="w-5 h-5 text-white" aria-hidden="true" />;
+      case "wifi":
+        return <Wifi className="w-5 h-5 text-white" aria-hidden="true" />;
+      case "vcard":
+        return <Contact className="w-5 h-5 text-white" aria-hidden="true" />;
+      case "comms":
+        return <Mail className="w-5 h-5 text-white" aria-hidden="true" />;
+      case "drive":
+        return <GoogleDriveIcon className="w-5 h-5" />;
+    }
+  };
 
   return (
-    <section id="features" className="py-20 md:py-28 relative scroll-mt-24">
-      <span id="formats" className="absolute -top-24" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Morrow Signature Pattern */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <p className="text-xs sm:text-sm font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-            Explore formats
-          </p>
-          <h2 className="h2-editorial font-bold text-[var(--ink)]">
-            One creator, <br />
-            <span className="italic font-normal text-[var(--plum)]">
-              every connection.
-            </span>
-          </h2>
-          <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-xl mx-auto leading-relaxed">
-            Choose from versatile data formats engineered for maximum
-            scannability and zero friction.
-          </p>
-        </div>
-
-        {/* 2x2 Feature Pastel Tiles Grid (matching Morrow reference screens) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
-          {tiles.map((tile) => (
-            <GlassTransitionLink
-              key={tile.id}
-              href={tile.hash}
-              transitionLabel={tile.title}
-              className={`group relative ${tile.bgColor} rounded-none p-7 sm:p-9 flex flex-col justify-between overflow-hidden shadow-[0_8px_24px_rgba(74,15,58,0.06)] hover:shadow-[0_16px_36px_rgba(74,15,58,0.12)] transition-all duration-300 hover:-translate-y-1.5`}
+    <section
+      id="features"
+      className="py-16 md:py-24 relative scroll-mt-24"
+      style={{
+        paddingLeft: "clamp(20px, 9.5vw, 170px)",
+        paddingRight: "clamp(20px, 9.5vw, 170px)",
+      }}
+    >
+      <div className="w-full mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-xs font-semibold tracking-widest text-[#8a7f83] uppercase">
+              Every Payload You Need
+            </p>
+            <h2
+              className="font-serif font-normal text-[#1d1a1c] leading-tight"
+              style={{ fontSize: "clamp(26px, 2.6vw, 40px)" }}
             >
-              {/* Copy */}
-              <div className="relative z-10 max-w-[260px] sm:max-w-[290px] space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]/80">
-                  {tile.tagline}
-                </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-snug">
-                  {tile.title}
-                </h3>
-                <p
-                  className={`text-sm sm:text-base ${tile.mutedColor} leading-relaxed pt-1`}
-                >
-                  {tile.desc}
-                </p>
-              </div>
-
-              {/* Bottom Row: White Circular Arrow Button + Decorative Illustration */}
-              <div className="relative z-10 pt-8 flex items-center justify-between">
-                <CircularArrowButton size="md" />
-
-                {/* Decorative botanical illustration positioned nicely */}
-                <div className="opacity-90 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2 pointer-events-none">
-                  {tile.illustration}
-                </div>
-              </div>
-            </GlassTransitionLink>
-          ))}
+              Craft codes for every scenario.
+            </h2>
+          </div>
+          <p className="text-sm text-[#5c5156] max-w-sm leading-relaxed">
+            Hover or focus any sliver to explore supported QR formats—all
+            generated 100% offline with zero tracking.
+          </p>
         </div>
 
-        {/* Featured: Google Drive Cloud Media & Folders Card (Pro Coming Soon) */}
-        <div className="max-w-5xl mx-auto mt-8">
-          <button
-            type="button"
-            onClick={() =>
-              showPremiumToast("Google Drive Videos, Photos & Folders QR")
-            }
-            className="w-full text-left group block bg-gradient-to-r from-[var(--bg-surface)] via-white to-[var(--butter-light)]/50 rounded-[18px] p-6 sm:p-7 border border-dashed border-[#f39419]/45 shadow-[0_8px_24px_rgba(74,15,58,0.04)] hover:shadow-[0_16px_36px_rgba(74,15,58,0.10)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="flex items-start sm:items-center gap-4">
-                <div className="w-14 h-14 rounded-[12px] bg-white p-2.5 flex items-center justify-center shrink-0 border border-[var(--border-subtle)] shadow-xs group-hover:scale-105 transition-transform">
-                  <GoogleDriveIcon className="w-full h-full" />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f39419] text-white">
-                      <Lock className="w-2.5 h-2.5" aria-hidden="true" />
-                      PRO · Coming Soon
+        {/* 5-Sliver Expanding Rail (container-type: inline-size) */}
+        <div className="format-rail-stage" role="list" aria-label="Supported QR Formats">
+          {RAIL_ITEMS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div
+                key={item.id}
+                role="listitem"
+                tabIndex={0}
+                data-open={isOpen}
+                aria-label={`${item.title} — ${item.subtitle}`}
+                onMouseEnter={() => setOpenIndex(idx)}
+                onFocus={() => setOpenIndex(idx)}
+                onClick={(e) => handleActivate(e, item, idx)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (item.isPro) {
+                      showPremiumToast("Google Drive Videos, Photos & Folders QR");
+                    } else {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      triggerTransition({
+                        href: item.href,
+                        label: item.title,
+                        origin: {
+                          x: rect.left + rect.width / 2,
+                          y: rect.top + rect.height / 2,
+                        },
+                        isKeyboard: true,
+                      });
+                    }
+                  }
+                }}
+                style={
+                  {
+                    background: item.gradient,
+                    "--blob-mid": item.blobMid,
+                    "--blob-deep": item.blobDeep,
+                  } as React.CSSProperties
+                }
+                className="format-rail-item cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1a1c]"
+              >
+                {/* Top Minimal Index + Icon Badge */}
+                <div className="relative z-10 p-3.5 sm:p-5 flex items-center justify-between">
+                  <span className="w-9 h-9 rounded-full bg-white/18 backdrop-blur-md border border-white/28 flex items-center justify-center shrink-0">
+                    {renderIcon(item.icon)}
+                  </span>
+
+                  {item.isPro ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f39419] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                      <Crown className="w-2.5 h-2.5" aria-hidden="true" />
+                      <span className="hidden sm:inline">PRO</span>
                     </span>
-                    <h4 className="font-serif text-lg sm:text-xl font-bold text-[var(--ink)]">
-                      Google Drive Videos, Photos &amp; Folders
-                    </h4>
+                  ) : (
+                    <span className="text-[11px] font-mono font-semibold text-white/75 tracking-wider">
+                      {item.indexLabel}
+                    </span>
+                  )}
+                </div>
+
+                {/* Fixed 44cqw Zero-Rewrap Caption */}
+                <div className="format-rail-caption text-white">
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-white/75 mb-1">
+                    {item.tagline}
                   </div>
-                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-xl leading-relaxed">
-                    Generate direct-stream QR codes for Google Drive videos,
-                    high-res photo galleries, and shared folders — launching in
-                    Qevoras Pro.
-                  </p>
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3
+                        className="font-serif text-white leading-none"
+                        style={{ fontSize: "clamp(20px, 3cqw, 34px)" }}
+                      >
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs sm:text-sm text-white/85">
+                        {item.subtitle}
+                      </p>
+                    </div>
+
+                    <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-[#1d1a1c] shrink-0 shadow-md">
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#f39419] shrink-0 self-start sm:self-center">
-                <span>Coming in Pro</span>
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </div>
-          </button>
+            );
+          })}
         </div>
 
-        {/* Morrow Signature "Not sure where to start?" Row Card */}
-        <div className="max-w-5xl mx-auto mt-8">
+        {/* Bottom "Not sure where to start?" Card */}
+        <div className="mt-8">
           <GlassTransitionLink
             href="#templates"
             transitionLabel="Templates Gallery"
-            className="group block bg-[var(--bg-surface)] rounded-none p-5 sm:p-6 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)] hover:shadow-[0_14px_32px_rgba(74,15,58,0.08)] transition-all duration-300 hover:-translate-y-0.5"
+            className="group block bg-white/86 backdrop-blur-md rounded-[18px] p-5 sm:p-6 border border-[#1d1a1c]/8 shadow-[0_12px_30px_rgba(110,60,50,0.10)] hover:shadow-[0_18px_40px_rgba(110,60,50,0.16)] transition-all duration-300 hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                {/* Lavender icon tile */}
-                <div className="w-12 h-12 rounded-none bg-[var(--lavender)] flex items-center justify-center shrink-0 text-[var(--plum)] shadow-2xs group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-[12px] bg-[#f7d9c6] flex items-center justify-center shrink-0 text-[#4a0f3a] shadow-2xs group-hover:scale-105 transition-transform">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="font-serif text-lg sm:text-xl font-bold text-[var(--ink)]">
+                  <h4 className="font-serif text-lg sm:text-xl text-[#1d1a1c]">
                     Not sure where to start?
                   </h4>
-                  <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
+                  <p className="text-xs sm:text-sm text-[#5c5156]">
                     Explore curated designer blueprints and get instant
                     scannable presets.
                   </p>
                 </div>
               </div>
 
-              {/* Chevron in soft circle */}
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--bg-canvas)] flex items-center justify-center shrink-0 text-[var(--ink)] group-hover:bg-[var(--plum)] group-hover:text-white transition-all shadow-2xs">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#fdf4ee] flex items-center justify-center shrink-0 text-[#1d1a1c] group-hover:bg-[#f39419] group-hover:text-white transition-all shadow-2xs">
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-0.5" />
               </div>
             </div>
