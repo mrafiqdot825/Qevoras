@@ -7,7 +7,6 @@ import { DataFormatsGrid } from "../components/DataFormatsGrid";
 import { TemplatesGallery } from "../components/TemplatesGallery";
 import { VectorExportSection } from "../components/VectorExportSection";
 import { PrivacySection } from "../components/PrivacySection";
-import { ScannerSection } from "../components/ScannerSection";
 import { FaqSection } from "../components/FaqSection";
 import { CtaBanner } from "../components/CtaBanner";
 import { Footer } from "../components/Footer";
