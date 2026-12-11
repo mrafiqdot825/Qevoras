@@ -8,15 +8,18 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Crown, X } from "lucide-react";
+import { Crown, Smartphone, X } from "lucide-react";
 
 interface ToastState {
   title: string;
   message: string;
+  badge: string;
+  kind: "pro" | "playstore";
 }
 
 interface PremiumToastContextValue {
   showPremiumToast: (featureName?: string) => void;
+  showPlayStoreToast: () => void;
 }
 
 const PremiumToastContext = createContext<PremiumToastContextValue | null>(null);
@@ -47,22 +50,38 @@ export function PremiumToastProvider({
     setToast(null);
   }, []);
 
+  const triggerToast = useCallback((next: ToastState) => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    setToast(next);
+    timerRef.current = window.setTimeout(() => {
+      setToast(null);
+      timerRef.current = null;
+    }, 3800);
+  }, []);
+
   const showPremiumToast = useCallback(
     (featureName = "Google Drive QR") => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      setToast({
+      triggerToast({
         title: "Coming in Qevoras Pro",
         message: `${featureName} is coming soon in the Premium / Pro version.`,
+        badge: "PRO",
+        kind: "pro",
       });
-      timerRef.current = window.setTimeout(() => {
-        setToast(null);
-        timerRef.current = null;
-      }, 3600);
     },
-    []
+    [triggerToast]
   );
+
+  const showPlayStoreToast = useCallback(() => {
+    triggerToast({
+      title: "Coming Soon on Google Play",
+      message:
+        "Qevoras for Android is launching soon on the Google Play Store. Enjoy the Live Web Studio in the meantime!",
+      badge: "SOON",
+      kind: "playstore",
+    });
+  }, [triggerToast]);
 
   useEffect(() => {
     return () => {
@@ -73,7 +92,9 @@ export function PremiumToastProvider({
   }, []);
 
   return (
-    <PremiumToastContext.Provider value={{ showPremiumToast }}>
+    <PremiumToastContext.Provider
+      value={{ showPremiumToast, showPlayStoreToast }}
+    >
       {children}
 
       {toast && (
@@ -83,7 +104,11 @@ export function PremiumToastProvider({
           className="fixed bottom-20 lg:bottom-7 left-1/2 -translate-x-1/2 z-[115] w-[calc(100%-32px)] max-w-md bg-[#1d1a1c] text-white rounded-[16px] px-4 py-3.5 shadow-[0_20px_54px_rgba(29,26,28,0.38)] border border-white/15 flex items-start gap-3"
         >
           <div className="w-9 h-9 rounded-[10px] bg-[#f39419]/20 border border-[#f39419]/40 flex items-center justify-center shrink-0 mt-0.5">
-            <Crown className="w-4 h-4 text-[#f7c325]" aria-hidden="true" />
+            {toast.kind === "playstore" ? (
+              <Smartphone className="w-4 h-4 text-[#f7c325]" aria-hidden="true" />
+            ) : (
+              <Crown className="w-4 h-4 text-[#f7c325]" aria-hidden="true" />
+            )}
           </div>
 
           <div className="flex-1 min-w-0">
@@ -92,7 +117,7 @@ export function PremiumToastProvider({
                 {toast.title}
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#f39419] text-white">
-                PRO
+                {toast.badge}
               </span>
             </div>
             <p className="text-xs text-white/80 leading-relaxed mt-0.5">

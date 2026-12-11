@@ -25,7 +25,8 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSolid, setIsSolid] = useState(false);
   const { triggerTransition } = useGlassTransition();
-  const { isActive: isFlashlightOn, toggle: toggleFlashlight } = useFlashlight();
+  const { isActive: isFlashlightOn, toggle: toggleFlashlight } =
+    useFlashlight();
 
   const navLinks = [
     { label: "Studio", href: "#studio" },
@@ -106,9 +107,12 @@ export function Navbar() {
         className={`fixed top-0 left-0 right-0 z-[80] h-[74px] flex items-center transition-[background-color,color,border-color] duration-500 border-b ${
           isSolid
             ? "bg-[#f7d9c6]/86 backdrop-blur-[14px] text-[#1d1a1c] border-[#1d1a1c]/10"
-            : "bg-transparent text-white/92 border-white/28"
+            : "bg-transparent text-white/92 border-transparent"
         }`}
-        style={{ paddingLeft: "clamp(20px, 9.5vw, 170px)", paddingRight: "clamp(20px, 9.5vw, 170px)" }}
+        style={{
+          paddingLeft: "clamp(20px, 9.5vw, 170px)",
+          paddingRight: "clamp(20px, 9.5vw, 170px)",
+        }}
       >
         <div className="w-full flex items-center justify-between gap-4">
           {/* Left: Urbanist 300 Wordmark + 1x42px Divider + Version Selector */}
@@ -120,20 +124,6 @@ export function Navbar() {
               aria-label="Qevoras Home"
             >
               <QevorasWordmark variant="navbar" />
-            </a>
-
-            <div
-              className="hidden sm:block w-px h-[42px] mx-7 opacity-45 bg-current"
-              aria-hidden="true"
-            />
-
-            <a
-              href="#studio"
-              onClick={(e) => handleNavClick(e, "#studio", "Studio")}
-              className="hidden sm:inline-flex items-center gap-1.5 text-[12.5px] font-medium opacity-90 hover:opacity-100 transition-opacity"
-            >
-              <span>Studio v3.0</span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
             </a>
           </div>
 
@@ -180,7 +170,10 @@ export function Navbar() {
               }`}
             >
               {isFlashlightOn ? (
-                <FlashlightOff className="w-4 h-4 text-[#f39419]" aria-hidden="true" />
+                <FlashlightOff
+                  className="w-4 h-4 text-[#f39419]"
+                  aria-hidden="true"
+                />
               ) : (
                 <Flashlight className="w-4 h-4" aria-hidden="true" />
               )}
@@ -194,7 +187,10 @@ export function Navbar() {
               title="100% Offline & On-Device"
               className="hidden sm:inline-flex items-center justify-center opacity-85 hover:opacity-100 transition-opacity"
             >
-              <Globe className="w-[18px] h-[18px] stroke-[1.5]" aria-hidden="true" />
+              <Globe
+                className="w-[18px] h-[18px] stroke-[1.5]"
+                aria-hidden="true"
+              />
             </a>
 
             {/* Signature Pill Button: 1.5px border, 9px radius, hamburger + 22px filled circle */}
@@ -229,9 +225,7 @@ export function Navbar() {
 
         {/* Dropdown Sheet Menu */}
         {mobileMenuOpen && (
-          <div
-            className="absolute top-[74px] right-4 sm:right-[clamp(20px,9.5vw,170px)] w-[min(320px,calc(100vw-32px))] bg-[#fdf4ee]/96 backdrop-blur-xl rounded-[18px] p-5 border border-[#1d1a1c]/10 shadow-[0_22px_54px_rgba(84,64,74,0.22)] text-[#1d1a1c]"
-          >
+          <div className="absolute top-[74px] right-4 sm:right-[clamp(20px,9.5vw,170px)] w-[min(320px,calc(100vw-32px))] bg-[#fdf4ee]/96 backdrop-blur-xl rounded-[18px] p-5 border border-[#1d1a1c]/10 shadow-[0_22px_54px_rgba(84,64,74,0.22)] text-[#1d1a1c]">
             <div className="space-y-1">
               {allMobileLinks.map((link) => {
                 const isActive = activeTab === link.label;
@@ -266,7 +260,9 @@ export function Navbar() {
                 ) : (
                   <Flashlight className="w-4 h-4 text-[#4a0f3a]" />
                 )}
-                <span>{isFlashlightOn ? "Exit Flashlight Mode" : "Flashlight Mode"}</span>
+                <span>
+                  {isFlashlightOn ? "Exit Flashlight Mode" : "Flashlight Mode"}
+                </span>
               </button>
 
               <a
@@ -289,10 +285,25 @@ export function Navbar() {
       >
         {[
           { label: "Overview", short: "Home", href: "#", icon: Home },
-          { label: "Features", short: "Features", href: "#features", icon: Layers },
+          {
+            label: "Features",
+            short: "Features",
+            href: "#features",
+            icon: Layers,
+          },
           { label: "Studio", short: "Studio", href: "#studio", icon: Compass },
-          { label: "Templates", short: "Templates", href: "#templates", icon: Layers },
-          { label: "Download", short: "App", href: "#download", icon: Smartphone },
+          {
+            label: "Templates",
+            short: "Templates",
+            href: "#templates",
+            icon: Layers,
+          },
+          {
+            label: "Download",
+            short: "App",
+            href: "#download",
+            icon: Smartphone,
+          },
         ].map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.label;
@@ -309,7 +320,9 @@ export function Navbar() {
               aria-label={item.short}
             >
               <Icon className="w-4 h-4" />
-              <span className="text-[10px] font-medium mt-0.5">{item.short}</span>
+              <span className="text-[10px] font-medium mt-0.5">
+                {item.short}
+              </span>
             </a>
           );
         })}
