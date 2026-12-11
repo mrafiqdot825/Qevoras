@@ -321,11 +321,6 @@ export default function Home() {
           <PrivacySection />
         </ScrollReveal>
 
-        {/* 10. Built-in Optical Scanner Highlight */}
-        <ScrollReveal>
-          <ScannerSection />
-        </ScrollReveal>
-
         {/* 11. Frequently Asked Questions (FAQ) */}
         <ScrollReveal>
           <FaqSection />

@@ -38,7 +38,14 @@ import type { ModuleShape, EyeStyle, LogoPreset } from "../utils/qr-generator";
 import { Button } from "./ui/Button";
 import { usePremiumToast } from "./PremiumToastProvider";
 
-type FormatTab = "url" | "drive" | "wifi" | "vcard" | "email" | "phone" | "text";
+type FormatTab =
+  | "url"
+  | "drive"
+  | "wifi"
+  | "vcard"
+  | "email"
+  | "phone"
+  | "text";
 
 export function InteractiveStudio() {
   const { showPremiumToast } = usePremiumToast();
@@ -56,7 +63,9 @@ export function InteractiveStudio() {
   const [urlInput, setUrlInput] = useState("https://www.qevoras.com/");
 
   // Google Drive state
-  const [driveUrl, setDriveUrl] = useState("https://drive.google.com/drive/folders/1A2B3C_DesignAssetsVault?usp=sharing");
+  const [driveUrl, setDriveUrl] = useState(
+    "https://drive.google.com/drive/folders/1A2B3C_DesignAssetsVault?usp=sharing",
+  );
   const [driveType, setDriveType] = useState<DriveContentType>("auto");
   const [driveAction, setDriveAction] = useState<DriveAction>("preview");
 
@@ -164,12 +173,6 @@ export function InteractiveStudio() {
       icon: Globe,
       pastel: "bg-[var(--lavender)]",
     },
-    {
-      id: "drive",
-      label: "Google Drive",
-      icon: GoogleDriveIcon,
-      pastel: "bg-[var(--butter)]",
-    },
     { id: "wifi", label: "Wi-Fi", icon: Wifi, pastel: "bg-[var(--sage)]" },
     {
       id: "vcard",
@@ -195,35 +198,49 @@ export function InteractiveStudio() {
   return (
     <section
       id="studio"
-      className="py-20 md:py-28 bg-[var(--bg-surface)] relative scroll-mt-24"
+      className="py-16 md:py-24 relative scroll-mt-24"
+      style={{
+        paddingLeft: "clamp(20px, 6vw, 120px)",
+        paddingRight: "clamp(20px, 6vw, 120px)",
+      }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1400px] mx-auto">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <p className="text-xs sm:text-sm font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-            Live Interactive Studio
-          </p>
-          <h2 className="h2-editorial font-bold text-[var(--ink)]">
-            Design in real-time, <br />
-            <span className="italic font-normal text-[var(--plum)]">
-              tailored to you.
-            </span>
-          </h2>
-          <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-xl mx-auto leading-relaxed">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-xs font-semibold tracking-widest text-[#8a7f83] uppercase">
+              Live Interactive Studio
+            </p>
+            <h2
+              className="font-serif font-normal text-[#1d1a1c] leading-tight"
+              style={{ fontSize: "clamp(28px, 2.8vw, 42px)" }}
+            >
+              Design in real time, tailored to you.
+            </h2>
+          </div>
+          <p className="text-sm text-[#5c5156] max-w-sm leading-relaxed">
             Customize eye geometries, module curves, curated editorial palettes,
-            and download vector SVG instantly.
+            and export infinite vector SVG or 2048px PNG instantly.
           </p>
         </div>
 
         {/* 2-Column Responsive Layout: Options Left, Sticky Preview Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
           {/* LEFT COLUMN: Controls & Input Panels */}
           <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
             {/* 1. Format Chip Selector Group */}
-            <div className="bg-[var(--bg-surface)] rounded-none p-5 sm:p-6 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)]">
-              <span className="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider block mb-3">
-                1. Select Payload Type
-              </span>
+            <div className="bg-white/92 backdrop-blur-md rounded-[22px] p-5 sm:p-6 border border-[#1d1a1c]/8 shadow-[0_14px_38px_rgba(110,60,50,0.10)]">
+              <div className="flex items-center justify-between mb-4">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#5c5156] uppercase tracking-wider">
+                  <span className="w-5 h-5 rounded-full bg-[#1d1a1c] text-white text-[10px] font-mono inline-flex items-center justify-center">
+                    1
+                  </span>
+                  Select Payload Type
+                </span>
+                <span className="text-[11px] font-medium text-[#8a7f83]">
+                  ISO/IEC 18004
+                </span>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
                 {formats.map((fmt) => {
                   const Icon = fmt.icon;
@@ -240,20 +257,20 @@ export function InteractiveStudio() {
                         }
                         setActiveFormat(fmt.id as FormatTab);
                       }}
-                      className={`relative flex flex-col items-center justify-center py-3 px-2 rounded-none transition-all duration-200 select-none cursor-pointer ${
+                      className={`relative flex flex-col items-center justify-center py-3 px-2 rounded-[14px] transition-all duration-200 select-none cursor-pointer ${
                         isActive
-                          ? "bg-[var(--plum)] text-white shadow-xs font-semibold scale-102"
+                          ? "bg-[#1d1a1c] text-white shadow-[0_10px_22px_rgba(29,26,28,0.22)] font-semibold -translate-y-0.5"
                           : isDrivePro
-                            ? "bg-[var(--bg-canvas)]/70 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white border border-dashed border-[#f39419]/50"
-                            : "bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
+                            ? "bg-[#fdf4ee] text-[#5c5156] hover:text-[#1d1a1c] hover:bg-white border border-dashed border-[#f39419]/60"
+                            : "bg-[#fdf4ee] text-[#5c5156] hover:text-[#1d1a1c] hover:bg-[#f7d9c6]/50 border border-[#1d1a1c]/6"
                       }`}
                     >
                       {isDrivePro && (
-                        <span className="absolute top-1 right-1 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider bg-[#f39419] text-white leading-none">
+                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-[#f39419] text-white leading-none">
                           PRO
                         </span>
                       )}
-                      <Icon className="w-5 h-5 mb-1" />
+                      <Icon className="w-4 h-4 mb-1.5" />
                       <span className="text-xs truncate w-full text-center">
                         {fmt.label}
                       </span>
@@ -264,13 +281,17 @@ export function InteractiveStudio() {
             </div>
 
             {/* 2. Payload Form Fields Card */}
-            <div className="bg-[var(--bg-surface)] rounded-none p-6 sm:p-7 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)]">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
-                  2. Enter Payload Details
+            <div className="bg-white/92 backdrop-blur-md rounded-[22px] p-6 sm:p-7 border border-[#1d1a1c]/8 shadow-[0_14px_38px_rgba(110,60,50,0.10)]">
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#5c5156] uppercase tracking-wider">
+                  <span className="w-5 h-5 rounded-full bg-[#1d1a1c] text-white text-[10px] font-mono inline-flex items-center justify-center">
+                    2
+                  </span>
+                  Enter Payload Details
                 </span>
-                <span className="text-xs font-medium px-2.5 py-0.5 rounded-none bg-[var(--bg-canvas)] text-[var(--plum)] border border-[var(--border-subtle)]">
-                  100% Offline
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-[#eef4ea] text-[#1b3b2b] border border-[#c9d8be]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#4f8a5b]" />
+                  100% On-Device
                 </span>
               </div>
 
@@ -308,7 +329,9 @@ export function InteractiveStudio() {
                         className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]"
                       >
                         <GoogleDriveIcon className="w-4 h-4" />
-                        <span>Google Drive Link (Folder, Video, Image, or File)</span>
+                        <span>
+                          Google Drive Link (Folder, Video, Image, or File)
+                        </span>
                       </label>
                       {driveUrl && (
                         <button
@@ -386,7 +409,11 @@ export function InteractiveStudio() {
                         { id: "auto", label: "Auto-Detect", icon: Sparkles },
                         { id: "folder", label: "Folder", icon: FolderOpen },
                         { id: "video", label: "Video", icon: Video },
-                        { id: "image", label: "Photo / Image", icon: ImageIcon },
+                        {
+                          id: "image",
+                          label: "Photo / Image",
+                          icon: ImageIcon,
+                        },
                         { id: "file", label: "Generic File", icon: FileText },
                       ].map((item) => {
                         const Icon = item.icon;
@@ -395,7 +422,9 @@ export function InteractiveStudio() {
                           <button
                             key={item.id}
                             type="button"
-                            onClick={() => setDriveType(item.id as DriveContentType)}
+                            onClick={() =>
+                              setDriveType(item.id as DriveContentType)
+                            }
                             className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs rounded-none border transition-all cursor-pointer ${
                               isSel
                                 ? "bg-[var(--plum)] text-white border-[var(--plum)] font-semibold shadow-xs"
@@ -431,7 +460,8 @@ export function InteractiveStudio() {
                             <span>Full-Screen Player</span>
                           </div>
                           <p className="text-[11px] text-[var(--ink-muted)] leading-tight">
-                            Recommended for mobile: streams clean video/photo without Drive chrome.
+                            Recommended for mobile: streams clean video/photo
+                            without Drive chrome.
                           </p>
                         </button>
                         <button
@@ -448,7 +478,8 @@ export function InteractiveStudio() {
                             <span>Drive Web View</span>
                           </div>
                           <p className="text-[11px] text-[var(--ink-muted)] leading-tight">
-                            Standard Google Drive landing page with comments, metadata & menu.
+                            Standard Google Drive landing page with comments,
+                            metadata & menu.
                           </p>
                         </button>
                         <button
@@ -465,7 +496,8 @@ export function InteractiveStudio() {
                             <span>Direct Stream</span>
                           </div>
                           <p className="text-[11px] text-[var(--ink-muted)] leading-tight">
-                            Direct asset export stream or instant automatic download.
+                            Direct asset export stream or instant automatic
+                            download.
                           </p>
                         </button>
                       </div>
@@ -480,10 +512,18 @@ export function InteractiveStudio() {
                           Detected Target:
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-[var(--plum)]/10 text-[var(--plum)] border border-[var(--plum)]/20 rounded-none capitalize">
-                          {driveParsed.detectedType === "folder" && <FolderOpen className="w-3 h-3" />}
-                          {driveParsed.detectedType === "video" && <Video className="w-3 h-3" />}
-                          {driveParsed.detectedType === "image" && <ImageIcon className="w-3 h-3" />}
-                          {driveParsed.detectedType === "file" && <FileText className="w-3 h-3" />}
+                          {driveParsed.detectedType === "folder" && (
+                            <FolderOpen className="w-3 h-3" />
+                          )}
+                          {driveParsed.detectedType === "video" && (
+                            <Video className="w-3 h-3" />
+                          )}
+                          {driveParsed.detectedType === "image" && (
+                            <ImageIcon className="w-3 h-3" />
+                          )}
+                          {driveParsed.detectedType === "file" && (
+                            <FileText className="w-3 h-3" />
+                          )}
                           {driveParsed.detectedType}
                         </span>
                         {driveParsed.id && (
@@ -500,8 +540,8 @@ export function InteractiveStudio() {
                             onClick={() => setLogo("drive")}
                             className="text-xs text-[var(--plum)] hover:underline flex items-center gap-1 cursor-pointer font-medium"
                           >
-                            <GoogleDriveIcon className="w-3 h-3" />
-                            + Add Drive Badge to QR
+                            <GoogleDriveIcon className="w-3 h-3" />+ Add Drive
+                            Badge to QR
                           </button>
                         )}
                         <a
@@ -523,12 +563,19 @@ export function InteractiveStudio() {
 
                   {/* Permissions Advisory */}
                   <div className="p-3 bg-amber-500/5 border border-amber-500/20 rounded-none text-xs text-[var(--ink-muted)] flex items-start gap-2.5">
-                    <span className="text-amber-600 font-bold shrink-0 mt-0.5">ℹ️</span>
+                    <span className="text-amber-600 font-bold shrink-0 mt-0.5">
+                      ℹ️
+                    </span>
                     <div>
-                      <strong className="text-[var(--ink)]">Google Drive Sharing Permission:</strong>{" "}
+                      <strong className="text-[var(--ink)]">
+                        Google Drive Sharing Permission:
+                      </strong>{" "}
                       In Google Drive, ensure General Access is set to{" "}
-                      <span className="font-semibold text-[var(--ink)]">"Anyone with the link"</span>{" "}
-                      (Viewer) so users can instantly open the folder, watch the video, or view photos without an access request barrier.
+                      <span className="font-semibold text-[var(--ink)]">
+                        "Anyone with the link"
+                      </span>{" "}
+                      (Viewer) so users can instantly open the folder, watch the
+                      video, or view photos without an access request barrier.
                     </div>
                   </div>
                 </div>
@@ -578,11 +625,12 @@ export function InteractiveStudio() {
                     {(["WPA", "WEP", "nopass"] as const).map((enc) => (
                       <button
                         key={enc}
+                        type="button"
                         onClick={() => setWifiEnc(enc)}
-                        className={`px-3 py-1.5 rounded-none transition-all ${
+                        className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                           wifiEnc === enc
-                            ? "bg-[var(--plum)] text-white font-semibold"
-                            : "bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                            ? "bg-[#1d1a1c] text-white font-semibold"
+                            : "bg-[#fdf4ee] text-[#5c5156] hover:text-[#1d1a1c] border border-[#1d1a1c]/8"
                         }`}
                       >
                         {enc === "nopass" ? "Open" : enc}
@@ -795,67 +843,81 @@ export function InteractiveStudio() {
             </div>
 
             {/* 3. Customization Controls Card */}
-            <div className="bg-[var(--bg-surface)] rounded-none p-6 sm:p-7 border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(74,15,58,0.04)] space-y-6">
-              <span className="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider block">
-                3. Customize Shapes & Curated Palettes
+            <div className="bg-white/92 backdrop-blur-md rounded-[22px] p-6 sm:p-7 border border-[#1d1a1c]/8 shadow-[0_14px_38px_rgba(110,60,50,0.10)] space-y-6">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#5c5156] uppercase tracking-wider">
+                <span className="w-5 h-5 rounded-full bg-[#1d1a1c] text-white text-[10px] font-mono inline-flex items-center justify-center">
+                  3
+                </span>
+                Customize Shapes &amp; Curated Palettes
               </span>
 
-              {/* Module Shape Picker */}
-              <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-2">
-                  Module Shape Geometry
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["rounded", "dots", "square"] as ModuleShape[]).map(
-                    (shape) => (
-                      <button
-                        key={shape}
-                        onClick={() => setModuleShape(shape)}
-                        className={`py-2 px-3 rounded-none text-xs capitalize transition-all select-none cursor-pointer ${
-                          moduleShape === shape
-                            ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                            : "bg-white/70 border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
-                        }`}
-                      >
-                        {shape}
-                      </button>
-                    ),
-                  )}
+              {/* Module Shape & Eye Style side-by-side on sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {/* Module Shape Picker */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#1d1a1c] mb-2">
+                    Module Shape Geometry
+                  </label>
+                  <div className="grid grid-cols-3 gap-1.5 bg-[#fdf4ee] p-1.5 rounded-[14px] border border-[#1d1a1c]/8">
+                    {(["rounded", "dots", "square"] as ModuleShape[]).map(
+                      (shape) => (
+                        <button
+                          key={shape}
+                          type="button"
+                          onClick={() => setModuleShape(shape)}
+                          className={`py-2 px-2 rounded-[10px] text-xs capitalize transition-all select-none cursor-pointer ${
+                            moduleShape === shape
+                              ? "bg-[#1d1a1c] text-white font-semibold shadow-xs"
+                              : "text-[#5c5156] hover:text-[#1d1a1c] hover:bg-white/70"
+                          }`}
+                        >
+                          {shape}
+                        </button>
+                      ),
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* Eye Style Picker */}
-              <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-2">
-                  Eye / Finder Pattern Corners
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["rounded", "circle", "square"] as EyeStyle[]).map(
-                    (eye) => (
-                      <button
-                        key={eye}
-                        onClick={() => setEyeStyle(eye)}
-                        className={`py-2 px-3 rounded-none text-xs capitalize transition-all select-none cursor-pointer ${
-                          eyeStyle === eye
-                            ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
-                            : "bg-white/70 border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
-                        }`}
-                      >
-                        {eye}
-                      </button>
-                    ),
-                  )}
+                {/* Eye Style Picker */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#1d1a1c] mb-2">
+                    Eye / Finder Pattern Corners
+                  </label>
+                  <div className="grid grid-cols-3 gap-1.5 bg-[#fdf4ee] p-1.5 rounded-[14px] border border-[#1d1a1c]/8">
+                    {(["rounded", "circle", "square"] as EyeStyle[]).map(
+                      (eye) => (
+                        <button
+                          key={eye}
+                          type="button"
+                          onClick={() => setEyeStyle(eye)}
+                          className={`py-2 px-2 rounded-[10px] text-xs capitalize transition-all select-none cursor-pointer ${
+                            eyeStyle === eye
+                              ? "bg-[#1d1a1c] text-white font-semibold shadow-xs"
+                              : "text-[#5c5156] hover:text-[#1d1a1c] hover:bg-white/70"
+                          }`}
+                        >
+                          {eye}
+                        </button>
+                      ),
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Logo / Badge Preset */}
               <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-2">
+                <label className="block text-xs font-semibold text-[#1d1a1c] mb-2">
                   Center Logo Badge (Level-H Protected)
                 </label>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {(
-                    ["none", "qevoras", "drive", "star", "heart", "shield"] as LogoPreset[]
+                    [
+                      "none",
+                      "qevoras",
+                      "star",
+                      "heart",
+                      "shield",
+                    ] as LogoPreset[]
                   ).map((l) => {
                     const isDrivePro = l === "drive";
                     return (
@@ -869,12 +931,12 @@ export function InteractiveStudio() {
                           }
                           setLogo(l);
                         }}
-                        className={`relative py-2 px-1 text-[11px] rounded-none capitalize transition-all select-none cursor-pointer ${
+                        className={`relative py-2 px-2 text-xs rounded-[11px] capitalize transition-all select-none cursor-pointer ${
                           logo === l
-                            ? "bg-[var(--plum)] text-white font-semibold shadow-xs"
+                            ? "bg-[#1d1a1c] text-white font-semibold shadow-xs"
                             : isDrivePro
-                              ? "bg-white/60 border border-dashed border-[#f39419]/50 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
-                              : "bg-white/70 border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white"
+                              ? "bg-[#fdf4ee] border border-dashed border-[#f39419]/60 text-[#5c5156] hover:text-[#1d1a1c] hover:bg-white"
+                              : "bg-[#fdf4ee] border border-[#1d1a1c]/8 text-[#5c5156] hover:text-[#1d1a1c] hover:bg-white"
                         }`}
                       >
                         {l}
@@ -889,28 +951,44 @@ export function InteractiveStudio() {
                 </div>
               </div>
 
-              {/* Curated Editorial Palettes */}
+              {/* Curated Editorial Palettes + Custom Color */}
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[var(--ink)]">
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-xs font-semibold text-[#1d1a1c]">
                     Curated Scannable Editorial Palettes
                   </label>
-                  <span className="text-[11px] text-[var(--ink-muted)]">
-                    {selectedTheme.name}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-medium text-[#5c5156]">
+                      {customFg ? `Custom (${customFg})` : selectedTheme.name}
+                    </span>
+                    <label
+                      title="Pick custom QR color"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdf4ee] border border-[#1d1a1c]/12 text-[10px] font-semibold text-[#1d1a1c] cursor-pointer hover:bg-[#f7d9c6]/60 transition-colors"
+                    >
+                      <input
+                        type="color"
+                        value={customFg || selectedTheme.qrColor}
+                        onChange={(e) => setCustomFg(e.target.value)}
+                        aria-label="Custom QR foreground color"
+                        className="w-3.5 h-3.5 rounded-full border-0 bg-transparent cursor-pointer p-0"
+                      />
+                      <span>Custom</span>
+                    </label>
+                  </div>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
                   {THEME_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
+                      type="button"
                       onClick={() => {
                         setSelectedTheme(preset);
                         setCustomFg("");
                       }}
-                      className={`group relative h-10 rounded-2xl transition-all flex items-center justify-center select-none cursor-pointer ${
+                      className={`group relative h-11 rounded-[14px] transition-all flex items-center justify-center select-none cursor-pointer ${
                         selectedTheme.id === preset.id && !customFg
-                          ? "ring-2 ring-offset-2 ring-[var(--plum)] scale-105 shadow-xs"
-                          : "hover:scale-102 opacity-85 hover:opacity-100"
+                          ? "ring-2 ring-offset-2 ring-[#1d1a1c] scale-105 shadow-sm"
+                          : "hover:scale-105 opacity-85 hover:opacity-100"
                       }`}
                       style={{
                         background: `linear-gradient(135deg, ${preset.gradient[0]}, ${preset.gradient[2]})`,
@@ -919,7 +997,7 @@ export function InteractiveStudio() {
                       title={preset.name}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full shadow-inner"
+                        className="w-4 h-4 rounded-full shadow-inner"
                         style={{ backgroundColor: preset.qrColor }}
                       />
                     </button>
@@ -931,90 +1009,108 @@ export function InteractiveStudio() {
 
           {/* RIGHT COLUMN: Sticky Live Scannable Preview & Download Card */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 order-1 lg:order-2">
-            <div className="bg-[var(--bg-surface)] rounded-none p-6 sm:p-8 border border-[var(--border-subtle)] shadow-[0_16px_36px_rgba(74,15,58,0.08)] space-y-6">
-              <div className="flex items-center justify-between">
+            <div className="bg-white/95 backdrop-blur-md rounded-[24px] overflow-hidden border border-[#1d1a1c]/8 shadow-[0_22px_54px_rgba(110,60,50,0.16)]">
+              {/* Twilight-Mauve Top Header Band */}
+              <div
+                className="px-6 py-4 flex items-center justify-between text-white"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #4b3944 0%, #4a0f3a 100%)",
+                }}
+              >
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-[var(--ink)]">
+                  <h3 className="font-serif text-xl text-white leading-tight">
                     Live QR Preview
                   </h3>
-                  <p className="text-xs text-[var(--ink-muted)]">
+                  <p className="text-[11px] text-white/75">
                     Updates instantly as you type
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-medium bg-white/70 hover:bg-white text-[var(--ink)] transition-colors border border-[var(--border-subtle)] shadow-2xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 hover:bg-white/25 text-white transition-colors border border-white/25 cursor-pointer"
                   title="Copy encoded payload"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[var(--leaf)]" />
-                      <span className="text-[var(--leaf)] font-semibold">
-                        Copied!
-                      </span>
+                      <Check className="w-3.5 h-3.5 text-[#f7c325]" />
+                      <span className="font-semibold">Copied!</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Payload</span>
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Scannable QR Container (Pure White Canvas with Quiet Zone) */}
-              <div
-                className="p-6 sm:p-8 rounded-none flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300 shadow-inner"
-                style={{
-                  background: `linear-gradient(135deg, ${selectedTheme.gradient[0]}, ${selectedTheme.gradient[1]}, ${selectedTheme.gradient[2]})`,
-                }}
-              >
-                <div className="w-60 h-60 sm:w-64 sm:h-64 p-4 bg-white rounded-none shadow-[0_8px_24px_rgba(74,15,58,0.09)] border border-[var(--border-subtle)] flex items-center justify-center transition-transform hover:scale-[1.01]">
+              <div className="p-6 sm:p-7 space-y-6">
+                {/* Scannable QR Container with Concentric Rings & Pure White Quiet Zone */}
+                <div
+                  className="p-6 sm:p-8 rounded-[18px] flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300 shadow-inner"
+                  style={{
+                    background: `linear-gradient(145deg, ${selectedTheme.gradient[0]}, ${selectedTheme.gradient[1]}, ${selectedTheme.gradient[2]})`,
+                  }}
+                >
+                  {/* Subtle concentric rings echoing the Hero */}
                   <div
-                    className="w-full h-full"
-                    dangerouslySetInnerHTML={{ __html: svgString }}
+                    aria-hidden="true"
+                    className="absolute w-72 h-72 rounded-full border border-white/45 pointer-events-none"
                   />
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-96 h-96 rounded-full border border-white/25 pointer-events-none"
+                  />
+
+                  <div className="relative z-10 w-56 h-56 sm:w-64 sm:h-64 p-4 bg-white rounded-[16px] shadow-[0_18px_40px_rgba(29,26,28,0.16)] border border-white flex items-center justify-center transition-transform duration-300 hover:scale-[1.02]">
+                    <div
+                      className="w-full h-full"
+                      dangerouslySetInnerHTML={{ __html: svgString }}
+                    />
+                  </div>
+
+                  <div className="relative z-10 mt-4 flex items-center gap-2 text-xs font-semibold text-[#1d1a1c] bg-white/92 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-[#1d1a1c]/8 shadow-xs">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#4f8a5b]" />
+                    <span>High Contrast · Level-H Scannable</span>
+                  </div>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[var(--ink)] bg-white/90 backdrop-blur-sm px-3.5 py-1 rounded-full border border-[var(--border-subtle)] shadow-xs">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--leaf)]" />
-                  <span>High Contrast • 100% Scannable</span>
+                {/* Download Action Buttons */}
+                <div className="space-y-2.5">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    onClick={handleDownloadSVG}
+                    icon={<Download className="w-4 h-4" />}
+                  >
+                    Download Infinite Vector (SVG)
+                  </Button>
+
+                  <Button
+                    variant="dark"
+                    size="lg"
+                    fullWidth
+                    onClick={handleDownloadPNG}
+                    icon={<Download className="w-4 h-4 text-[#f7d9c6]" />}
+                  >
+                    Download High-Res 2048px (PNG)
+                  </Button>
                 </div>
-              </div>
 
-              {/* Download Action Buttons */}
-              <div className="space-y-3 pt-2">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  onClick={handleDownloadSVG}
-                  icon={<Download className="w-4 h-4" />}
-                >
-                  Download Infinite Vector (SVG)
-                </Button>
-
-                <Button
-                  variant="secondary"
-                  size="md"
-                  fullWidth
-                  onClick={handleDownloadPNG}
-                  icon={<Download className="w-4 h-4 text-[var(--plum)]" />}
-                >
-                  Download High-Res 2048px (PNG)
-                </Button>
-              </div>
-
-              {/* Guarantee badges */}
-              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-muted)]">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[var(--leaf)]" />
-                  Commercial License
-                </span>
-                <span>•</span>
-                <span>Permanent Link</span>
-                <span>•</span>
-                <span>No Paywalls</span>
+                {/* Guarantee badges */}
+                <div className="pt-3 border-t border-[#1d1a1c]/8 flex items-center justify-between text-xs text-[#5c5156]">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <ShieldCheck className="w-4 h-4 text-[#4f8a5b]" />
+                    Commercial Rights
+                  </span>
+                  <span>•</span>
+                  <span>Permanent</span>
+                  <span>•</span>
+                  <span>No Paywalls</span>
+                </div>
               </div>
             </div>
           </div>
