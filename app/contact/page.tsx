@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
 import { ContactForm } from "../../components/ContactForm";
+import { getContactJsonLd, serializeJsonLd } from "../../utils/jsonld";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -19,34 +20,14 @@ export const metadata: Metadata = {
   },
 };
 
-const contactJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ContactPage",
-  "@id": "https://www.qevoras.com/contact#contactpage",
-  url: "https://www.qevoras.com/contact",
-  name: "Contact Qevoras",
-  description:
-    "Official contact page for Qevoras — Free 3D & Vector QR Code Maker.",
-  mainEntity: {
-    "@type": "Organization",
-    name: "Qevoras",
-    url: "https://www.qevoras.com/",
-    email: "info@qevoras.com",
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer support",
-      email: "info@qevoras.com",
-      availableLanguage: ["English"],
-    },
-  },
-};
+const contactJsonLd = getContactJsonLd();
 
 export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactJsonLd) }}
       />
 
       <Navbar />
